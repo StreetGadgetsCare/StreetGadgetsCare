@@ -476,14 +476,30 @@
           internal_notes:$("repairInternalNotes").value.trim()||null,updated_at:new Date().toISOString()
         };
         let saved;
+        let previousStatus = null;
+        let readySmsResult = null;
         if(id){
           const previous=repairs.find(r=>r.id===id);
+          previousStatus = previous ? previous.status : null;
           const {data,error}=await db.from("repair_jobs").update(payload).eq("id",id).select("id,status").single();
           if(error)throw error;saved=data;
           if(previous&&previous.status!==saved.status){
             const actor=await getRepairHistoryActor();
             const {error:historyError}=await db.from("repair_status_history").insert({repair_id:id,old_status:previous.status,new_status:saved.status,changed_by:actor.changed_by,notes:"Status updated from admin dashboard\nRecorded by: "+actor.actorLabel});
             if(historyError)throw historyError;
+          }
+
+          // Send only when an existing repair changes into ready_for_collection.
+          // Saving a repair that is already ready will not trigger another SMS.
+          if(previousStatus && previousStatus !== "ready_for_collection" && saved.status === "ready_for_collection"){
+            try{
+              const {data:smsData,error:smsError}=await db.functions.invoke("send-repair-ready-sms",{body:{repair_id:saved.id}});
+              if(smsError) readySmsResult={ok:false,message:errorText(smsError)};
+              else if(!smsData || smsData.success !== true) readySmsResult={ok:false,message:(smsData&&smsData.error)||"The SMS service did not confirm acceptance."};
+              else readySmsResult={ok:true};
+            }catch(smsError){
+              readySmsResult={ok:false,message:errorText(smsError)};
+            }
           }
         }else{
           const {data,error}=await db.from("repair_jobs").insert(payload).select("id,status").single();
@@ -492,7 +508,14 @@
           const {error:historyError}=await db.from("repair_status_history").insert({repair_id:saved.id,old_status:null,new_status:saved.status,changed_by:actor.changed_by,notes:"Repair registered\nRecorded by: "+actor.actorLabel});
           if(historyError)throw historyError;
         }
-        closeRepairEditor();await loadRepairs();setRepairStatus("Repair "+repairReference(saved.id)+" saved successfully.","good");
+        closeRepairEditor();await loadRepairs();
+        if(readySmsResult&&readySmsResult.ok){
+          setRepairStatus("Repair "+repairReference(saved.id)+" saved successfully. Ready-for-collection SMS accepted by Africa's Talking.","good");
+        }else if(readySmsResult&&!readySmsResult.ok){
+          setRepairStatus("Repair "+repairReference(saved.id)+" was saved, but the SMS was not confirmed: "+readySmsResult.message,"error");
+        }else{
+          setRepairStatus("Repair "+repairReference(saved.id)+" saved successfully.","good");
+        }
       }catch(error){setRepairStatus("Could not save repair: "+errorText(error),"error");}
       finally{button.disabled=false;button.textContent="Save repair";}
     }
