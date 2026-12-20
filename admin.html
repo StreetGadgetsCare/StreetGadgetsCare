@@ -306,6 +306,15 @@
       </section>
       <p class="notice">Customer contact information is private. Use it only to manage genuine Street Gadgets Care enquiries and repair services.</p>
     </section>
+    <section id="moduleInventory" class="module-view hidden">
+      <div class="intro"><div><h1>Inventory management</h1><p class="sub">Record quantities for products and spare parts in your catalogue.</p></div><div id="inventoryStatus" class="status" role="status">Inventory is ready to load.</div></div>
+      <section class="stats"><div class="stat"><strong id="inventoryProductTotal">—</strong><span>CATALOGUE PRODUCTS</span></div><div class="stat"><strong id="inventoryLowTotal">—</strong><span>LOW STOCK</span></div><div class="stat"><strong id="inventoryOutTotal">—</strong><span>OUT OF STOCK</span></div></section>
+      <section class="panel"><div class="panel-head"><div><h2>Stock levels</h2><p class="muted">Set the quantity currently on hand and your low-stock alert level.</p></div><button id="refreshInventoryBtn" class="btn secondary" type="button">Refresh</button></div>
+        <div class="toolbar"><input id="inventorySearch" type="search" placeholder="Search product or spare part…"><select id="inventoryFilter" style="max-width:190px"><option value="all">All stock levels</option><option value="low">Low stock</option><option value="out">Out of stock</option><option value="healthy">Healthy stock</option></select></div>
+        <div id="inventoryList" class="products"><div class="empty">Inventory records will appear here.</div></div>
+      </section>
+      <p class="notice">New products start with no recorded stock. Enter the actual quantity you have before relying on these stock figures.</p>
+    </section>
     <p class="muted" style="text-align:center">Street Gadgets Care · Admin dashboard</p>
   </main>
 
@@ -327,6 +336,8 @@
     let customers = [];
     let customerRepairCounts = new Map();
     let customersLoaded = false;
+    let inventoryRows = [];
+    let inventoryLoaded = false;
     const REPAIR_STATUSES = ["received","diagnosing","awaiting_customer_approval","awaiting_parts","in_progress","ready_for_collection","collected","cancelled"];
     const REPAIR_STATUS_LABELS = {received:"Received",diagnosing:"Diagnosing",awaiting_customer_approval:"Awaiting customer approval",awaiting_parts:"Awaiting parts",in_progress:"In progress",ready_for_collection:"Ready for collection",collected:"Collected",cancelled:"Cancelled"};
 
@@ -335,6 +346,7 @@
       if (!validModules.includes(moduleName)) return;
       if(moduleName==="repairs"&&repairs.length===0) loadRepairs().catch(error=>setRepairStatus("Could not load repairs: "+errorText(error),"error"));
       if(moduleName==="customers"&&!customersLoaded) loadCustomers();
+      if(moduleName==="inventory"&&!inventoryLoaded) loadInventory();
       document.querySelectorAll(".module-view").forEach(view => {
         view.classList.toggle("hidden", view.id !== "module" + moduleName.charAt(0).toUpperCase() + moduleName.slice(1));
       });
@@ -415,6 +427,72 @@
         const count=document.createElement("span");count.className="repair-status";const n=customerRepairCounts.get(customer.id)||0;count.textContent=n+" repair "+(n===1?"job":"jobs");
         info.append(title,meta,count);row.append(info);fragment.append(row);
       });root.append(fragment);
+    }
+    function setInventoryStatus(message,kind="") {
+      const el=$("inventoryStatus");el.textContent=message;el.className="status"+(kind?" "+kind:"");
+    }
+    async function loadInventory() {
+      setInventoryStatus("Loading product stock…");$("inventoryList").innerHTML='<div class="empty">Loading inventory…</div>';
+      try{
+        const [productResult,stockResult]=await Promise.all([
+          db.from("products").select("id,name,product_type,image_path,is_active").order("name"),
+          db.from("product_inventory").select("product_id,quantity_on_hand,low_stock_threshold,updated_at")
+        ]);
+        if(productResult.error)throw productResult.error;if(stockResult.error)throw stockResult.error;
+        const stockByProduct=new Map((stockResult.data||[]).map(row=>[row.product_id,row]));
+        inventoryRows=(productResult.data||[]).map(product=>({...product,stock:stockByProduct.get(product.id)||null}));
+        inventoryLoaded=true;renderInventory();
+        setInventoryStatus("Inventory connected. "+inventoryRows.length+" catalogue product(s) loaded.","good");
+      }catch(error){
+        inventoryLoaded=false;setInventoryStatus("Could not load inventory: "+errorText(error),"error");
+        $("inventoryList").innerHTML='<div class="empty">Inventory could not be loaded. Check the product_inventory table and administrator permissions, then refresh.</div>';
+      }
+    }
+    function renderInventory() {
+      const query=$("inventorySearch").value.trim().toLowerCase(),filter=$("inventoryFilter").value;
+      const getQuantity=row=>row.stock?Number(row.stock.quantity_on_hand):0;
+      const getThreshold=row=>row.stock?Number(row.stock.low_stock_threshold):2;
+      const low=inventoryRows.filter(row=>row.stock&&getQuantity(row)>0&&getQuantity(row)<=getThreshold(row)).length;
+      const out=inventoryRows.filter(row=>row.stock&&getQuantity(row)===0).length;
+      $("inventoryProductTotal").textContent=inventoryRows.length;
+      $("inventoryLowTotal").textContent=low;
+      $("inventoryOutTotal").textContent=out;
+      const filtered=inventoryRows.filter(row=>{
+        const qty=getQuantity(row),threshold=getThreshold(row);
+        const matches=(row.name+" "+(row.product_type||"")).toLowerCase().includes(query);
+        const level=filter==="out"?!!row.stock&&qty===0:filter==="low"?!!row.stock&&qty>0&&qty<=threshold:filter==="healthy"?!!row.stock&&qty>threshold:true;
+        return matches&&level;
+      });
+      const root=$("inventoryList");root.innerHTML="";
+      if(!filtered.length){root.innerHTML='<div class="empty">No products match this inventory filter.</div>';return;}
+      const fragment=document.createDocumentFragment();
+      filtered.forEach(product=>{
+        const row=document.createElement("article");row.className="product";
+        const img=document.createElement("img");img.alt="";img.loading="lazy";img.src=imageUrl(product.image_path)||"Logo.png";img.onerror=()=>{img.src="Logo.png";};
+        const details=document.createElement("div");
+        const name=document.createElement("div");name.className="product-name";name.textContent=product.name||"Unnamed product";
+        const meta=document.createElement("div");meta.className="product-meta";meta.textContent=(product.product_type||"Product")+" · "+(product.stock?"Stock recorded":"Stock not yet recorded");
+        details.append(name,meta);
+        const controls=document.createElement("div");controls.className="product-actions";controls.style.flexWrap="wrap";
+        const qty=document.createElement("input");qty.type="number";qty.min="0";qty.step="1";qty.inputMode="numeric";qty.setAttribute("aria-label","Quantity on hand for "+product.name);qty.placeholder="Quantity";qty.value=product.stock?String(product.stock.quantity_on_hand):"0";qty.style.width="92px";
+        const threshold=document.createElement("input");threshold.type="number";threshold.min="0";threshold.step="1";threshold.inputMode="numeric";threshold.setAttribute("aria-label","Low stock alert for "+product.name);threshold.placeholder="Alert at";threshold.value=product.stock?String(product.stock.low_stock_threshold):"2";threshold.style.width="92px";
+        const save=document.createElement("button");save.type="button";save.className="btn";save.textContent="Save stock";
+        save.addEventListener("click",async()=>{
+          const quantity=Number(qty.value),lowThreshold=Number(threshold.value);
+          if(!Number.isInteger(quantity)||quantity<0||!Number.isInteger(lowThreshold)||lowThreshold<0){setInventoryStatus("Enter whole numbers of zero or more for quantity and alert level.","error");return;}
+          save.disabled=true;save.textContent="Saving…";
+          try{
+            const payload={product_id:product.id,quantity_on_hand:quantity,low_stock_threshold:lowThreshold,updated_at:new Date().toISOString()};
+            const {error}=await db.from("product_inventory").upsert(payload,{onConflict:"product_id"});
+            if(error)throw error;
+            const existing=inventoryRows.find(item=>item.id===product.id);
+            if(existing)existing.stock={...payload};
+            renderInventory();setInventoryStatus("Stock saved for "+product.name+".","good");
+          }catch(error){setInventoryStatus("Could not save stock: "+errorText(error),"error");save.disabled=false;save.textContent="Save stock";}
+        });
+        controls.append(qty,threshold,save);row.append(img,details,controls);fragment.append(row);
+      });
+      root.append(fragment);
     }
     function openRepairEditor(repair=null) {
       $("repairForm").reset();
@@ -848,6 +926,9 @@
     $("repairSearch").addEventListener("input",renderRepairs);
     $("repairFilter").addEventListener("change",renderRepairs);
     $("customerSearch").addEventListener("input",renderCustomers);
+    $("refreshInventoryBtn").addEventListener("click",loadInventory);
+    $("inventorySearch").addEventListener("input",renderInventory);
+    $("inventoryFilter").addEventListener("change",renderInventory);
     $("refreshCustomersBtn").addEventListener("click",loadCustomers);
     async function startSession(session){
       if(!session){showLogin();return;}
