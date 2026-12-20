@@ -720,7 +720,15 @@
         bottom: 15px;
       }
     }
-  </style>
+  
+/* Consistent Street Gadgets Care brand header */
+.sgc-brand{display:flex;align-items:center;gap:12px;flex:0 0 auto;text-decoration:none;color:#fff;min-width:0}
+.sgc-brand img{width:58px!important;height:58px!important;max-width:58px;max-height:58px;object-fit:contain;display:block}
+.sgc-brand-copy{display:flex;flex-direction:column;gap:4px;line-height:1.15;white-space:nowrap}
+.sgc-brand-copy strong{font-size:17px;font-weight:800;letter-spacing:.45px;color:#fff}
+.sgc-brand-copy span{font-size:10px;font-weight:700;letter-spacing:1.05px;color:#cbd5e1}
+@media(max-width:700px){.sgc-brand img{width:50px!important;height:50px!important;max-width:50px;max-height:50px}.sgc-brand-copy strong{font-size:15px}.sgc-brand-copy span{font-size:9px;letter-spacing:.8px}}
+</style>
 </head>
 
 <body>
@@ -732,9 +740,10 @@
   <header>
     <div class="nav-container">
 
-      <a href="index.html" class="logo">
-        <img src="Logo.png" alt="Street Gadgets Care">
-      </a>
+      <a href="index.html" class="sgc-brand" aria-label="Street Gadgets Care home">
+  <img src="Logo.png" alt="Street Gadgets Care logo" width="58" height="58">
+  <span class="sgc-brand-copy"><strong>STREET GADGETS CARE</strong><span>REPAIR . RELIABLE . TRUSTED</span></span>
+</a>
 
       <nav aria-label="Main navigation">
         <a href="index.html">Home</a>
