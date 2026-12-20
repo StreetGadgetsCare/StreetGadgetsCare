@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>Track My Repair | Street Gadgets Care</title>
-  <meta name="description" content="Track your phone or laptop repair with Street Gadgets Care. Check repair progress using your booking reference and registered phone number.">
+  <meta name="description" content="Track your phone or laptop repair with Street Gadgets Care.">
   <meta name="theme-color" content="#0b1220">
   <meta name="robots" content="noindex, follow">
   <link rel="icon" type="image/png" href="Logo.png">
@@ -350,8 +350,8 @@
     .device-summary {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 15px;
-      padding: 17px;
+      gap: 17px;
+      padding: 19px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: #f9fbfc;
@@ -359,7 +359,7 @@
 
     .detail-label {
       display: block;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       color: var(--muted);
       font-size: 10px;
       font-weight: 800;
@@ -368,6 +368,7 @@
     }
 
     .detail-value {
+      display: block;
       color: var(--text);
       font-size: 13px;
       font-weight: 700;
@@ -410,13 +411,13 @@
 
     .history-list {
       position: relative;
-      padding-left: 23px;
+      padding-left: 25px;
     }
 
     .history-list::before {
       position: absolute;
-      top: 7px;
-      bottom: 10px;
+      top: 8px;
+      bottom: 12px;
       left: 6px;
       width: 2px;
       content: "";
@@ -425,19 +426,27 @@
 
     .history-item {
       position: relative;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+    }
+
+    .history-item:last-child {
+      margin-bottom: 0;
     }
 
     .history-item::before {
       position: absolute;
-      top: 6px;
-      left: -22px;
+      top: 5px;
+      left: -24px;
       width: 10px;
       height: 10px;
       border: 2px solid var(--cyan);
       border-radius: 50%;
       background: #fff;
       content: "";
+    }
+
+    .history-item.completed::before {
+      background: var(--cyan);
     }
 
     .history-item strong {
@@ -566,7 +575,7 @@
 
       .device-summary {
         grid-template-columns: 1fr;
-        gap: 11px;
+        gap: 13px;
       }
     }
   </style>
@@ -790,11 +799,52 @@ function setText(id, value) {
     value || "Not available";
 }
 
-function displayHistory(history) {
+/*
+  Build the timeline from the actual repair record.
+
+  The booking date represents the Received stage.
+  Each history entry represents a status reached afterwards.
+  This avoids inventing stages that were never recorded.
+*/
+
+function displayHistory(history, createdAt) {
   const historyList = document.getElementById("historyList");
   historyList.replaceChildren();
 
-  if (!Array.isArray(history) || history.length === 0) {
+  const events = [];
+
+  if (createdAt) {
+    events.push({
+      status: "received",
+      created_at: createdAt
+    });
+  }
+
+  if (Array.isArray(history)) {
+    history.forEach(function(item) {
+      if (!item || !item.new_status) return;
+
+      // Avoid displaying Received twice if it is already in the history.
+      if (
+        item.new_status === "received" &&
+        events.some(event => event.status === "received")
+      ) {
+        return;
+      }
+
+      events.push({
+        status: item.new_status,
+        created_at: item.created_at
+      });
+    });
+  }
+
+  events.sort(function(a, b) {
+    return new Date(a.created_at).getTime() -
+           new Date(b.created_at).getTime();
+  });
+
+  if (events.length === 0) {
     const empty = document.createElement("p");
     empty.className = "hint";
     empty.textContent = "No repair history is available yet.";
@@ -802,19 +852,12 @@ function displayHistory(history) {
     return;
   }
 
-  history.forEach(function(item) {
+  events.forEach(function(item) {
     const entry = document.createElement("div");
-    entry.className = "history-item";
+    entry.className = "history-item completed";
 
     const title = document.createElement("strong");
-
-    if (item.old_status) {
-      title.textContent =
-        statusLabel(item.old_status) + " → " +
-        statusLabel(item.new_status);
-    } else {
-      title.textContent = statusLabel(item.new_status);
-    }
+    title.textContent = statusLabel(item.status);
 
     const time = document.createElement("time");
     time.textContent = formatDate(item.created_at);
@@ -835,7 +878,7 @@ function displayRepair(data) {
   setText("resultUpdated", "Last updated: " + formatDate(data.updated_at));
   setText("resultIssue", data.reported_issue);
 
-  displayHistory(data.history);
+  displayHistory(data.history, data.created_at);
 
   trackingResult.classList.add("show");
 }
