@@ -1,0 +1,907 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Track My Repair | Street Gadgets Care</title>
+  <meta name="description" content="Track your phone or laptop repair with Street Gadgets Care. Check repair progress using your booking reference and registered phone number.">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/png" href="Logo.png">
+  <link rel="canonical" href="https://streetgadgetscare.github.io/StreetGadgetsCare/track-repair.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #0b1220;
+      --navy2: #142238;
+      --cyan: #19a7ce;
+      --cyan-dark: #087fa3;
+      --white: #fff;
+      --light: #f5f8fa;
+      --text: #101a29;
+      --muted: #657284;
+      --border: #e3e9ef;
+      --green: #17683a;
+      --red: #9e2634;
+      --shadow: 0 14px 40px rgba(11,18,32,.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: var(--light);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .container {
+      width: min(1080px, calc(100% - 36px));
+      margin: auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(8,14,25,.98);
+      border-bottom: 1px solid #ffffff14;
+    }
+
+    .navbar {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .logo-link img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+    }
+
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.15;
+    }
+
+    .brand-copy strong {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .brand-tagline {
+      color: #8eddf1;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .8px;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 19px;
+    }
+
+    .nav-links a {
+      color: #ffffffdc;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #8eddf1;
+    }
+
+    .nav-links .nav-cta {
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: #fff;
+      background: #25d366;
+    }
+
+    .hero {
+      padding: 55px 0 38px;
+      color: #fff;
+      background: linear-gradient(125deg,#080e19,#0b1220 58%,#142238);
+    }
+
+    .eyebrow {
+      margin-bottom: 10px;
+      color: #8eddf1;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin-bottom: 12px;
+      font-size: clamp(31px,4vw,44px);
+      line-height: 1.15;
+      letter-spacing: -1.4px;
+    }
+
+    .hero p {
+      max-width: 690px;
+      color: #d5deea;
+      font-size: 14px;
+    }
+
+    main {
+      min-height: 520px;
+      padding: 38px 0 75px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0,1.2fr) minmax(260px,.8fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 27px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin-bottom: 5px;
+      color: var(--navy);
+      font-size: 20px;
+    }
+
+    .intro {
+      margin-bottom: 22px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 17px;
+    }
+
+    label {
+      color: #344156;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    input {
+      width: 100%;
+      min-height: 47px;
+      padding: 11px 13px;
+      border: 1px solid #d7dee7;
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px #19a7ce1c;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .submit {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--cyan);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .submit:hover {
+      background: var(--cyan-dark);
+    }
+
+    .submit:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      margin-top: 17px;
+      padding: 13px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.error {
+      color: var(--red);
+      border: 1px solid #f4cbd0;
+      background: #fff0f1;
+    }
+
+    .message.success {
+      color: var(--green);
+      border: 1px solid #ccebd6;
+      background: #eaf8ef;
+    }
+
+    .side-card {
+      margin-bottom: 15px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #fff;
+    }
+
+    .side-card h3 {
+      margin-bottom: 9px;
+      color: var(--navy);
+      font-size: 15px;
+    }
+
+    .side-card p,
+    .side-card li {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.85;
+    }
+
+    .side-card ul {
+      padding-left: 18px;
+    }
+
+    .contact-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--cyan-dark);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* TRACKING RESULTS */
+
+    .tracking-result {
+      display: none;
+      margin-top: 25px;
+    }
+
+    .tracking-result.show {
+      display: block;
+    }
+
+    .result-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 19px;
+    }
+
+    .result-heading h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .reference {
+      color: var(--cyan-dark);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .device-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      padding: 17px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f9fbfc;
+    }
+
+    .detail-label {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .detail-value {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .current-status {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 10px;
+      background: #eaf9fd;
+      border: 1px solid #c9edf6;
+    }
+
+    .current-status .detail-label {
+      color: var(--cyan-dark);
+    }
+
+    .current-status strong {
+      display: block;
+      color: var(--navy);
+      font-size: 19px;
+    }
+
+    .current-status p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .history {
+      margin-top: 25px;
+    }
+
+    .history h3 {
+      margin-bottom: 17px;
+      color: var(--navy);
+      font-size: 16px;
+    }
+
+    .history-list {
+      position: relative;
+      padding-left: 23px;
+    }
+
+    .history-list::before {
+      position: absolute;
+      top: 7px;
+      bottom: 10px;
+      left: 6px;
+      width: 2px;
+      content: "";
+      background: #dce5ec;
+    }
+
+    .history-item {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .history-item::before {
+      position: absolute;
+      top: 6px;
+      left: -22px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--cyan);
+      border-radius: 50%;
+      background: #fff;
+      content: "";
+    }
+
+    .history-item strong {
+      display: block;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .history-item time {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .issue-box {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .issue-box p {
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .result-note {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    footer {
+      padding: 24px 0;
+      background: var(--navy);
+      color: #d7e0eb;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    footer p,
+    footer a {
+      color: #d7e0eb;
+      font-size: 11px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    @media(max-width:760px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 40px 0 30px;
+      }
+
+      .nav-links {
+        gap: 11px;
+      }
+
+      .nav-links a {
+        font-size: 11px;
+      }
+    }
+
+    @media(max-width:560px) {
+      .container {
+        width: min(100% - 26px,1080px);
+      }
+
+      .navbar {
+        min-height: 70px;
+        gap: 8px;
+      }
+
+      .logo-link {
+        gap: 6px;
+      }
+
+      .logo-link img {
+        width: 45px;
+        height: 45px;
+      }
+
+      .brand-copy strong {
+        font-size: 11px;
+      }
+
+      .brand-tagline {
+        font-size: 7px;
+        letter-spacing: .5px;
+      }
+
+      .nav-links {
+        gap: 9px;
+      }
+
+      .nav-links a {
+        font-size: 10px;
+      }
+
+      .nav-links a:first-child {
+        display: none;
+      }
+
+      .nav-links .nav-cta {
+        padding: 8px 9px;
+      }
+
+      .card {
+        padding: 19px;
+      }
+
+      .device-summary {
+        grid-template-columns: 1fr;
+        gap: 11px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="container navbar">
+    <a class="logo-link" href="index.html" aria-label="Street Gadgets Care home">
+      <img src="Logo.png" alt="Street Gadgets Care logo">
+      <span class="brand-copy">
+        <strong>STREET GADGETS CARE</strong>
+        <span class="brand-tagline">REPAIR . RELIABLE . TRUSTED</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="book-repair.html">Book a Repair</a>
+      <a href="track-repair.html" class="active" aria-current="page">Track My Repair</a>
+      <a class="nav-cta" href="https://wa.me/254114259961" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="eyebrow">Street Gadgets Care · Nairobi, Kenya</div>
+    <h1>Track your repair</h1>
+    <p>Check the progress of your phone, laptop or other device repair. Enter the booking reference we gave you and the phone number used when booking.</p>
+  </div>
+</section>
+
+<main class="container">
+  <div class="layout">
+
+    <section class="card">
+      <h2>Find your repair</h2>
+      <p class="intro">Enter both details exactly as provided when your repair was booked.</p>
+
+      <form id="trackingForm">
+        <div class="field">
+          <label for="reference">Repair reference</label>
+          <input
+            id="reference"
+            name="reference"
+            type="text"
+            maxlength="12"
+            placeholder="e.g. SGC-E8F43617"
+            autocomplete="off"
+            autocapitalize="characters"
+            required
+          >
+          <span class="hint">Your reference starts with SGC-.</span>
+        </div>
+
+        <div class="field">
+          <label for="phone">Registered phone number</label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            maxlength="30"
+            placeholder="e.g. 0712 345 678"
+            autocomplete="tel"
+            required
+          >
+          <span class="hint">Use the same phone number you entered when booking.</span>
+        </div>
+
+        <button class="submit" id="trackBtn" type="submit">Track my repair</button>
+        <div id="formMessage" class="message" role="status" aria-live="polite"></div>
+      </form>
+
+      <section id="trackingResult" class="tracking-result" aria-live="polite">
+        <div class="result-heading">
+          <h2>Repair details</h2>
+          <span class="reference" id="resultReference"></span>
+        </div>
+
+        <div class="device-summary">
+          <div>
+            <span class="detail-label">Device</span>
+            <span class="detail-value" id="resultDevice"></span>
+          </div>
+          <div>
+            <span class="detail-label">Brand</span>
+            <span class="detail-value" id="resultBrand"></span>
+          </div>
+          <div>
+            <span class="detail-label">Model</span>
+            <span class="detail-value" id="resultModel"></span>
+          </div>
+          <div>
+            <span class="detail-label">Date received</span>
+            <span class="detail-value" id="resultCreated"></span>
+          </div>
+        </div>
+
+        <div class="current-status">
+          <span class="detail-label">Current repair status</span>
+          <strong id="resultStatus"></strong>
+          <p id="resultUpdated"></p>
+        </div>
+
+        <div class="issue-box">
+          <span class="detail-label">Reported problem</span>
+          <p id="resultIssue"></p>
+        </div>
+
+        <div class="history">
+          <h3>Repair progress history</h3>
+          <div id="historyList" class="history-list"></div>
+        </div>
+
+        <p class="result-note">
+          For further assistance, contact Street Gadgets Care on 0114259961.
+        </p>
+      </section>
+    </section>
+
+    <aside>
+      <div class="side-card">
+        <h3>How tracking works</h3>
+        <ul>
+          <li>Enter your repair reference.</li>
+          <li>Verify using your registered phone number.</li>
+          <li>View your current repair status.</li>
+          <li>Follow the recorded repair progress history.</li>
+        </ul>
+      </div>
+
+      <div class="side-card">
+        <h3>Don't have your reference?</h3>
+        <p>Check the confirmation you received when booking. If you cannot find your reference, contact our team for assistance.</p>
+        <a class="contact-link" href="https://wa.me/254114259961?text=Hello%20Street%20Gadgets%20Care%2C%20I%20need%20help%20finding%20my%20repair%20reference." target="_blank" rel="noopener noreferrer">Contact us on WhatsApp →</a>
+      </div>
+
+      <div class="side-card">
+        <h3>Need to book a repair?</h3>
+        <p>Submit a repair request through our online booking page.</p>
+        <a class="contact-link" href="book-repair.html">Book a Repair →</a>
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <p>© <span id="year"></span> Street Gadgets Care · Nairobi, Kenya</p>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="book-repair.html">Book a Repair</a>
+      <a href="track-repair.html">Track My Repair</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+"use strict";
+
+const SUPABASE_URL = "https://adipqznxhpwnilsmjhiq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_K0STbvDLc39F_KA9Ja6q3w_JU0dpJGS";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const form = document.getElementById("trackingForm");
+const trackBtn = document.getElementById("trackBtn");
+const formMessage = document.getElementById("formMessage");
+const trackingResult = document.getElementById("trackingResult");
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+const statusLabels = {
+  received: "Received",
+  diagnosing: "Diagnosing",
+  awaiting_customer_approval: "Awaiting customer approval",
+  awaiting_parts: "Awaiting parts",
+  in_progress: "In progress",
+  ready_for_collection: "Ready for collection",
+  collected: "Collected",
+  cancelled: "Cancelled"
+};
+
+function statusLabel(status) {
+  return statusLabels[status] || "Status updated";
+}
+
+function formatDate(value) {
+  if (!value) return "Not available";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Not available";
+  }
+
+  return new Intl.DateTimeFormat("en-KE", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Africa/Nairobi"
+  }).format(date);
+}
+
+function showMessage(message, type) {
+  formMessage.textContent = message;
+  formMessage.className = "message show " + type;
+}
+
+function setText(id, value) {
+  document.getElementById(id).textContent =
+    value || "Not available";
+}
+
+function displayHistory(history) {
+  const historyList = document.getElementById("historyList");
+  historyList.replaceChildren();
+
+  if (!Array.isArray(history) || history.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "No repair history is available yet.";
+    historyList.appendChild(empty);
+    return;
+  }
+
+  history.forEach(function(item) {
+    const entry = document.createElement("div");
+    entry.className = "history-item";
+
+    const title = document.createElement("strong");
+
+    if (item.old_status) {
+      title.textContent =
+        statusLabel(item.old_status) + " → " +
+        statusLabel(item.new_status);
+    } else {
+      title.textContent = statusLabel(item.new_status);
+    }
+
+    const time = document.createElement("time");
+    time.textContent = formatDate(item.created_at);
+
+    entry.appendChild(title);
+    entry.appendChild(time);
+    historyList.appendChild(entry);
+  });
+}
+
+function displayRepair(data) {
+  setText("resultReference", data.reference);
+  setText("resultDevice", data.device_type);
+  setText("resultBrand", data.brand);
+  setText("resultModel", data.model);
+  setText("resultCreated", formatDate(data.created_at));
+  setText("resultStatus", statusLabel(data.status));
+  setText("resultUpdated", "Last updated: " + formatDate(data.updated_at));
+  setText("resultIssue", data.reported_issue);
+
+  displayHistory(data.history);
+
+  trackingResult.classList.add("show");
+}
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  trackingResult.classList.remove("show");
+  formMessage.className = "message";
+
+  if (!form.reportValidity()) return;
+
+  const reference = document.getElementById("reference")
+    .value.trim().toUpperCase();
+
+  const phone = document.getElementById("phone")
+    .value.trim();
+
+  if (!/^SGC-[0-9A-F]{8}$/.test(reference)) {
+    showMessage(
+      "Please enter a valid repair reference, for example SGC-E8F43617.",
+      "error"
+    );
+    return;
+  }
+
+  trackBtn.disabled = true;
+  trackBtn.textContent = "Checking repair...";
+  formMessage.className = "message";
+
+  try {
+    const { data, error } = await db.rpc("track_repair", {
+      p_reference: reference,
+      p_phone: phone
+    });
+
+    if (error) {
+      console.error("Tracking request error:", error);
+      throw new Error("tracking");
+    }
+
+    if (!data || data.found !== true) {
+      showMessage(
+        "We could not find a repair matching those details. Please check your reference and registered phone number.",
+        "error"
+      );
+      return;
+    }
+
+    displayRepair(data);
+    showMessage("Repair record found successfully.", "success");
+
+  } catch (error) {
+    console.error("Repair tracking error:", error);
+
+    showMessage(
+      "We could not check your repair at the moment. Please try again later or contact us on WhatsApp at 0114259961.",
+      "error"
+    );
+
+  } finally {
+    trackBtn.disabled = false;
+    trackBtn.textContent = "Track my repair";
+  }
+});
+</script>
+
+</body>
+</html>
