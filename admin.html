@@ -154,6 +154,7 @@
       <button type="button" data-module="customers">Customers</button>
       <button type="button" data-module="orders">Orders</button>
       <button type="button" data-module="inventory">Inventory</button>
+      <button type="button" data-module="reports">Reports</button>
       <button type="button" data-module="website">Website</button>
       <button type="button" data-module="staff">Staff</button>
     </nav>
@@ -172,6 +173,7 @@
         <article class="module-card"><span class="module-state">Available</span><h3>Customers</h3><p>View customer contact records and see how many repair jobs are linked to each customer.</p><button class="btn secondary" type="button" data-module="customers">Open customers</button></article>
         <article class="module-card"><span class="module-state planned">Planned</span><h3>Orders</h3><p>Manage customer orders, order items and fulfilment progress.</p></article>
         <article class="module-card"><span class="module-state">Available</span><h3>Inventory</h3><p>Track stock quantities and availability for shop products and spare parts.</p><button class="btn secondary" type="button" data-module="inventory">Open inventory</button></article>
+        <article class="module-card"><span class="module-state">Available</span><h3>Reports</h3><p>Review repair progress, catalogue totals and stock alerts in one place.</p><button class="btn secondary" type="button" data-module="reports">Open reports</button></article>
         <article class="module-card"><span class="module-state">Available</span><h3>Website</h3><p>Open the live website and jump directly to its public pages.</p><button class="btn secondary" type="button" data-module="website">Open website tools</button></article>
         <article class="module-card"><span class="module-state">Access guide</span><h3>Staff and access</h3><p>Review administrator access and securely manage sign-in accounts.</p><button class="btn secondary" type="button" data-module="staff">Open staff access</button></article>
       </div>
@@ -336,6 +338,35 @@
       </div>
       <div class="notice">This section currently provides page shortcuts and review access. It does not yet edit website text, photos or page layouts. Those controls need to be connected to the public pages before changes can safely be published from here.</div>
     </section>
+    <section id="moduleReports" class="module-view hidden">
+      <div class="intro">
+        <div><h1>Business reports</h1><p class="sub">A quick summary of repair activity, products and recorded stock.</p></div>
+        <div id="reportsStatus" class="status" role="status">Reports are ready to load.</div>
+      </div>
+      <div class="row-end" style="margin-bottom:14px"><button id="refreshReportsBtn" class="btn secondary" type="button">Refresh reports</button></div>
+      <section class="stats">
+        <div class="stat"><strong id="reportRepairTotal">—</strong><span>TOTAL REPAIR JOBS</span></div>
+        <div class="stat"><strong id="reportOpenTotal">—</strong><span>OPEN REPAIRS</span></div>
+        <div class="stat"><strong id="reportReadyTotal">—</strong><span>READY FOR COLLECTION</span></div>
+        <div class="stat"><strong id="reportCollectedTotal">—</strong><span>COLLECTED REPAIRS</span></div>
+        <div class="stat"><strong id="reportProductTotal">—</strong><span>CATALOGUE PRODUCTS</span></div>
+        <div class="stat"><strong id="reportLowStockTotal">—</strong><span>LOW / OUT OF STOCK</span></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Repair status breakdown</h2><p class="muted">Counts are based on the current repair records in Supabase.</p></div></div>
+        <div id="reportStatusList" class="repair-list"><div class="empty">Refresh reports to load the breakdown.</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Inventory overview</h2><p class="muted">Only stock quantities recorded in Inventory are counted.</p></div></div>
+        <div class="stats" style="margin-bottom:0">
+          <div class="stat"><strong id="reportStockLow">—</strong><span>LOW STOCK</span></div>
+          <div class="stat"><strong id="reportStockOut">—</strong><span>OUT OF STOCK</span></div>
+          <div class="stat"><strong id="reportStockMissing">—</strong><span>STOCK NOT RECORDED</span></div>
+        </div>
+      </section>
+      <p class="notice">These reports are operational summaries, not financial or profit reports. Stock not yet entered is shown separately and is not assumed to be zero stock.</p>
+    </section>
+
     <section id="moduleStaff" class="module-view hidden">
       <div class="intro">
         <div><h1>Staff and access</h1><p class="sub">Review the current administrator session and manage account sign-in securely.</p></div>
@@ -380,11 +411,12 @@
     const REPAIR_STATUS_LABELS = {received:"Received",diagnosing:"Diagnosing",awaiting_customer_approval:"Awaiting customer approval",awaiting_parts:"Awaiting parts",in_progress:"In progress",ready_for_collection:"Ready for collection",collected:"Collected",cancelled:"Cancelled"};
 
     function switchModule(moduleName) {
-      const validModules = ["overview","products","repairs","customers","orders","inventory","website","staff"];
+      const validModules = ["overview","products","repairs","customers","orders","inventory","reports","website","staff"];
       if (!validModules.includes(moduleName)) return;
       if(moduleName==="repairs"&&repairs.length===0) loadRepairs().catch(error=>setRepairStatus("Could not load repairs: "+errorText(error),"error"));
       if(moduleName==="customers"&&!customersLoaded) loadCustomers();
       if(moduleName==="inventory"&&!inventoryLoaded) loadInventory();
+      if(moduleName==="reports") loadReports();
       if(moduleName==="staff") loadStaffAccount();
       document.querySelectorAll(".module-view").forEach(view => {
         view.classList.toggle("hidden", view.id !== "module" + moduleName.charAt(0).toUpperCase() + moduleName.slice(1));
@@ -466,6 +498,51 @@
         const count=document.createElement("span");count.className="repair-status";const n=customerRepairCounts.get(customer.id)||0;count.textContent=n+" repair "+(n===1?"job":"jobs");
         info.append(title,meta,count);row.append(info);fragment.append(row);
       });root.append(fragment);
+    }
+    function setReportsStatus(message,kind="") {
+      const el=$("reportsStatus");el.textContent=message;el.className="status"+(kind?" "+kind:"");
+    }
+    async function loadReports() {
+      setReportsStatus("Refreshing reports…");
+      $("reportStatusList").innerHTML='<div class="empty">Loading repair status totals…</div>';
+      try {
+        await Promise.all([loadRepairs(),loadInventory()]);
+        if(!inventoryLoaded) throw new Error("Inventory data could not be loaded. Check the Inventory section before relying on stock totals.");
+        renderReports();
+        setReportsStatus("Reports updated successfully.","good");
+      } catch(error) {
+        setReportsStatus("Could not refresh reports: "+errorText(error),"error");
+        $("reportStatusList").innerHTML='<div class="empty">Repair report data could not be loaded. Please refresh and try again.</div>';
+      }
+    }
+    function renderReports() {
+      const openStatuses=["received","diagnosing","awaiting_customer_approval","awaiting_parts","in_progress"];
+      const openCount=repairs.filter(r=>openStatuses.includes(r.status)).length;
+      const readyCount=repairs.filter(r=>r.status==="ready_for_collection").length;
+      const collectedCount=repairs.filter(r=>r.status==="collected").length;
+      const lowCount=inventoryRows.filter(row=>row.stock&&Number(row.stock.quantity_on_hand)>0&&Number(row.stock.quantity_on_hand)<=Number(row.stock.low_stock_threshold)).length;
+      const outCount=inventoryRows.filter(row=>row.stock&&Number(row.stock.quantity_on_hand)===0).length;
+      const missingCount=inventoryRows.filter(row=>!row.stock).length;
+      $("reportRepairTotal").textContent=repairs.length;
+      $("reportOpenTotal").textContent=openCount;
+      $("reportReadyTotal").textContent=readyCount;
+      $("reportCollectedTotal").textContent=collectedCount;
+      $("reportProductTotal").textContent=products.length;
+      $("reportLowStockTotal").textContent=lowCount+outCount;
+      $("reportStockLow").textContent=lowCount;
+      $("reportStockOut").textContent=outCount;
+      $("reportStockMissing").textContent=missingCount;
+      const root=$("reportStatusList");root.innerHTML="";
+      REPAIR_STATUSES.forEach(status=>{
+        const count=repairs.filter(r=>r.status===status).length;
+        const row=document.createElement("article");row.className="repair-row";
+        const info=document.createElement("div");
+        const name=document.createElement("div");name.className="repair-title";name.textContent=REPAIR_STATUS_LABELS[status]||status;
+        const meta=document.createElement("div");meta.className="repair-meta";meta.textContent="Repair jobs in this stage";
+        info.append(name,meta);
+        const total=document.createElement("strong");total.className="repair-title";total.textContent=String(count);
+        row.append(info,total);root.append(row);
+      });
     }
     function setInventoryStatus(message,kind="") {
       const el=$("inventoryStatus");el.textContent=message;el.className="status"+(kind?" "+kind:"");
@@ -966,6 +1043,7 @@
     $("repairFilter").addEventListener("change",renderRepairs);
     $("customerSearch").addEventListener("input",renderCustomers);
     $("refreshInventoryBtn").addEventListener("click",loadInventory);
+    $("refreshReportsBtn").addEventListener("click",loadReports);
     $("inventorySearch").addEventListener("input",renderInventory);
     $("inventoryFilter").addEventListener("change",renderInventory);
     $("refreshCustomersBtn").addEventListener("click",loadCustomers);
