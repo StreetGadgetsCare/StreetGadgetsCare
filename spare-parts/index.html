@@ -311,8 +311,25 @@
     /* BRAND SECTIONS */
 
     .brand-section {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      align-items:start;
+      column-gap:18px;
+      row-gap:24px;
       margin:0 auto 58px;
       scroll-margin-top:105px;
+    }
+
+    .brand-heading,
+    .brand-section>.series-nav,
+    .series-heading {
+      grid-column:1 / -1;
+    }
+
+    /* Let every series share one continuous model grid for this brand. */
+    .series-section,
+    .models-grid {
+      display:contents;
     }
 
     .brand-heading {
@@ -396,13 +413,6 @@
     }
 
     /* INDIVIDUAL PHONE MODELS */
-
-    .models-grid {
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:24px 18px;
-      align-items:stretch;
-    }
 
     .model-section {
       min-width:0;
@@ -760,11 +770,6 @@
         font-size:14px;
       }
 
-      .models-grid {
-        grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:20px 14px;
-      }
-
       .parts-grid>.part-card {
         flex-basis:82%;
         width:82%;
@@ -794,10 +799,18 @@
       }
     }
 
-    @media(max-width:560px) {
-      .models-grid {
+    @media(max-width:760px) {
+      .brand-section {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        column-gap:14px;
+        row-gap:22px;
+      }
+    }
+
+    @media(max-width:420px) {
+      .brand-section {
         grid-template-columns:1fr;
-        gap:22px;
+        row-gap:22px;
       }
     }
 
@@ -1590,10 +1603,10 @@ function renderCatalogue() {
 
       const seriesSection = document.createElement("section");
       seriesSection.className = "series-section";
-      seriesSection.id = seriesId;
 
       const seriesHeading = document.createElement("div");
       seriesHeading.className = "series-heading";
+      seriesHeading.id = seriesId;
 
       const seriesTitle = document.createElement("h3");
       seriesTitle.textContent = seriesName;
@@ -1880,7 +1893,8 @@ function filterCatalogue() {
 
   document.querySelectorAll(".series-nav a").forEach(link => {
     const target = document.querySelector(link.getAttribute("href"));
-    link.hidden = !target || target.hidden;
+    const series = target?.closest(".series-section");
+    link.hidden = !target || !series || series.hidden;
   });
 
   clearSearch.hidden = !query;
