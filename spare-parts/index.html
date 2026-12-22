@@ -1261,7 +1261,12 @@ function createPartCard(item) {
   const imageWrap = document.createElement("div");
   imageWrap.className = "part-image";
   const img = document.createElement("img");
-  img.src = product.image_path || item.image;
+  const imagePath = product.image_path || item.image || "";
+  // The spare-parts page is served from /spare-parts/, so root-relative
+  // repository image filenames must be resolved from the website root.
+  img.src = /^(https?:)?\/\//i.test(imagePath) || imagePath.startsWith("/")
+    ? imagePath
+    : "/" + imagePath.replace(/^\.\//, "");
   img.alt = item.model + " " + item.type + " spare part";
   img.loading = "lazy";
   img.decoding = "async";
