@@ -397,9 +397,35 @@
 
     /* INDIVIDUAL PHONE MODELS */
 
+    .models-grid {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:24px 18px;
+      align-items:stretch;
+    }
+
     .model-section {
-      margin:0 0 27px;
+      min-width:0;
+      margin:0;
       scroll-margin-top:112px;
+    }
+
+    .model-section .parts-grid {
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      overflow:visible;
+      padding:0;
+    }
+
+    .model-section .parts-grid>.part-card {
+      flex:1 1 auto;
+      width:100%;
+      min-width:0;
+    }
+
+    .model-section .part-image {
+      height:190px;
     }
 
     .model-heading {
@@ -734,6 +760,11 @@
         font-size:14px;
       }
 
+      .models-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:20px 14px;
+      }
+
       .parts-grid>.part-card {
         flex-basis:82%;
         width:82%;
@@ -760,6 +791,13 @@
       .footer-inner {
         align-items:flex-start;
         flex-direction:column;
+      }
+    }
+
+    @media(max-width:560px) {
+      .models-grid {
+        grid-template-columns:1fr;
+        gap:22px;
       }
     }
 
@@ -1570,7 +1608,10 @@ function renderCatalogue() {
       seriesHeading.append(seriesTitle,modelCount);
       seriesSection.appendChild(seriesHeading);
 
-      /* Each phone model gets its own heading and parts group. */
+      /* Display phone models in a responsive grid to use the full row. */
+
+      const modelsGrid = document.createElement("div");
+      modelsGrid.className = "models-grid";
 
       let modelIndex = 0;
 
@@ -1611,9 +1652,10 @@ function renderCatalogue() {
 
         modelSection.dataset.model = modelName.toLowerCase();
         modelSection.append(modelHeading,grid);
-        seriesSection.appendChild(modelSection);
+        modelsGrid.appendChild(modelSection);
       });
 
+      seriesSection.appendChild(modelsGrid);
       seriesSections.push(seriesSection);
     });
 
