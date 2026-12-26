@@ -848,6 +848,11 @@
 
         // Display the confirmed booking reference.
         bookingReference.textContent = shortReference;
+        
+        // Record a conversion only after Supabase confirms the booking.
+        if (typeof window.gtag === "function") {
+          window.gtag("event", "repair_booking_success");
+        }
 
         // Show confirmation only after successful database submission.
         bookingSection.hidden = true;
