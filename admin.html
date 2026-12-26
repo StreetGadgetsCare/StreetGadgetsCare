@@ -103,6 +103,7 @@
     .repair-status.cancelled{background:#fff0f1;color:#a32d3a}
     .repair-status.received,.repair-status.diagnosing{background:#eaf3ff;color:#24558a}
     .repair-status.ready_for_collection{background:#eaf8ef;color:#17683a}
+    .appointment-history{grid-column:1/-1}
     .repair-status.awaiting_confirmation{background:#fff5dc;color:#76520a}
     .appointment-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
     .appointment-datetime{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin-top:10px}
@@ -514,7 +515,7 @@
       $("appointmentList").innerHTML='<div class="empty">Loading appointments…</div>';
       try {
         const {data,error}=await db.from("repair_appointments")
-          .select("id,repair_id,preferred_date,preferred_time,appointment_notes,status,confirmed_date,confirmed_time,admin_notes,created_at,updated_at,repair_jobs(id,device_type,brand,model,created_at,customers(full_name,phone,email))")
+          .select("id,repair_id,preferred_date,preferred_time,appointment_notes,status,confirmed_date,confirmed_time,admin_notes,created_at,updated_at,repair_jobs(id,device_type,brand,model,reported_issue,created_at,customers(full_name,phone,email))")
           .order("created_at",{ascending:false});
         if(error)throw error;
         appointments=(data||[]).map(a=>({...a,repair:a.repair_jobs||null,customer:a.repair_jobs?.customers||null}));
