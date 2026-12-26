@@ -14,7 +14,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Book a Repair | Street Gadgets Care Nairobi</title>
-  <meta name="description" content="Request a phone, laptop or device repair with Street Gadgets Care in Nairobi, Kenya. Submit your device details and describe the problem.">
+  <meta name="description" content="Request a phone, laptop or device repair with Street Gadgets Care in Nairobi, Kenya. Choose your preferred appointment date and time.">
   <meta name="theme-color" content="#0b1220">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://streetgadgetscare.github.io/StreetGadgetsCare/book-repair.html">
@@ -243,7 +243,7 @@
     }
 
     textarea {
-      min-height:120px;
+      min-height:110px;
       resize:vertical;
     }
 
@@ -259,6 +259,28 @@
     .hint {
       font-size:11px;
       color:var(--muted);
+    }
+
+    .section-heading {
+      grid-column:1/-1;
+      margin:12px 0 12px;
+      padding-top:15px;
+      border-top:1px solid var(--border);
+      color:var(--navy);
+      font-size:15px;
+      font-weight:800;
+    }
+
+    .appointment-notice {
+      grid-column:1/-1;
+      margin:0 0 16px;
+      padding:13px 14px;
+      background:#eef8fc;
+      border:1px solid #cdeaf4;
+      border-radius:9px;
+      color:#24546a;
+      font-size:12px;
+      line-height:1.7;
     }
 
     .submit {
@@ -374,6 +396,31 @@
       font-size:11px;
       color:var(--muted);
       margin-top:7px;
+    }
+
+    .appointment-result {
+      max-width:420px;
+      margin:0 auto 17px;
+      padding:15px;
+      border:1px solid #dce5ec;
+      border-radius:10px;
+      background:#f8fbfd;
+      text-align:left;
+      font-size:12px;
+    }
+
+    .appointment-result strong {
+      color:var(--navy);
+    }
+
+    .awaiting-label {
+      display:inline-block;
+      margin-top:7px;
+      padding:4px 9px;
+      border-radius:5px;
+      background:#fff4d8;
+      color:#805600;
+      font-weight:800;
     }
 
     .confirmation-reminder {
@@ -544,7 +591,7 @@
         grid-template-columns:1fr;
       }
 
-      .full {
+      .full,.section-heading,.appointment-notice {
         grid-column:auto;
       }
 
@@ -552,28 +599,31 @@
         padding-top:35px;
       }
     }
-  
+
     /* Keep the complete site navigation accessible on narrow screens. */
     @media (max-width: 900px) {
-      header .navbar { flex-wrap: wrap; }
-      header nav[aria-label="Main navigation"] {
-        width: 100%;
-        max-width: 100%;
-        display: flex;
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        gap: 14px;
-        overflow-x: auto;
-        overflow-y: hidden;
-        padding: 10px 0 12px;
-        scrollbar-width: thin;
-        -webkit-overflow-scrolling: touch;
+      header .navbar {
+        flex-wrap:wrap;
       }
+
+      header nav[aria-label="Main navigation"] {
+        width:100%;
+        max-width:100%;
+        display:flex;
+        flex-wrap:nowrap;
+        justify-content:flex-start;
+        gap:14px;
+        overflow-x:auto;
+        overflow-y:hidden;
+        padding:10px 0 12px;
+        scrollbar-width:thin;
+        -webkit-overflow-scrolling:touch;
+      }
+
       header nav[aria-label="Main navigation"] > a {
-        flex: 0 0 auto;
+        flex:0 0 auto;
       }
     }
-
   </style>
 </head>
 
@@ -589,18 +639,18 @@
         </span>
       </a>
 
-      <nav class="nav-links" aria-label="Main navigation">      <a href="index.html">Home</a>
-      <a href="about.html">About</a>
-      <a href="services.html">Services</a>
-      <a href="spare-parts.html">Spare Parts</a>
-      <a href="shop.html">Shop</a>
-      <a href="creative-studio.html">Creative Studio</a>
-      <a href="contact.html">Contact</a>
-      <a href="book-repair.html" class="active" aria-current="page">Book a Repair</a>
-      <a href="track-repair.html">Track My Repair</a>
-
-      <a href="https://wa.me/254114259961?text=Hello%20Street%20Gadgets%20Care%2C%20I%20would%20like%20to%20make%20an%20enquiry" class="nav-cta" target="_blank" rel="noopener noreferrer">WhatsApp Us</a>
-    </nav>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="spare-parts.html">Spare Parts</a>
+        <a href="shop.html">Shop</a>
+        <a href="creative-studio.html">Creative Studio</a>
+        <a href="contact.html">Contact</a>
+        <a href="book-repair.html" class="active" aria-current="page">Book a Repair</a>
+        <a href="track-repair.html">Track My Repair</a>
+        <a href="https://wa.me/254114259961?text=Hello%20Street%20Gadgets%20Care%2C%20I%20would%20like%20to%20make%20an%20enquiry" class="nav-cta" target="_blank" rel="noopener noreferrer">WhatsApp Us</a>
+      </nav>
     </div>
   </header>
 
@@ -608,7 +658,7 @@
     <div class="container">
       <div class="eyebrow">Street Gadgets Care · Nairobi, Kenya</div>
       <h1>Request a device repair</h1>
-      <p>Tell us about your device and the problem you are experiencing. Your request will be sent to our repair team for follow-up.</p>
+      <p>Tell us about your device, the problem you are experiencing and your preferred appointment date and time. Our team will review your request and confirm the appointment.</p>
     </div>
   </section>
 
@@ -667,6 +717,27 @@
                 <span class="hint">Please do not include passwords or other private account information.</span>
               </div>
 
+              <div class="section-heading">Preferred appointment details</div>
+
+              <div class="appointment-notice">
+                <strong>Important:</strong> Your selected date and time are appointment preferences only. They are not automatically confirmed. Our team will review your request and confirm or propose another appointment time.
+              </div>
+
+              <div class="field">
+                <label for="preferredDate">Preferred appointment date <span class="required">*</span></label>
+                <input id="preferredDate" name="preferredDate" type="date" required>
+              </div>
+
+              <div class="field">
+                <label for="preferredTime">Preferred appointment time <span class="required">*</span></label>
+                <input id="preferredTime" name="preferredTime" type="time" required>
+              </div>
+
+              <div class="field full">
+                <label for="appointmentNotes">Appointment notes <span class="hint">(Optional)</span></label>
+                <textarea id="appointmentNotes" name="appointmentNotes" maxlength="1000" placeholder="Any additional information about your preferred appointment?"></textarea>
+              </div>
+
             </div>
 
             <div class="honeypot" aria-hidden="true">
@@ -687,17 +758,24 @@
           <h2>Booking submitted successfully!</h2>
 
           <p class="confirmation-intro">
-            Thank you for choosing Street Gadgets Care. Your repair request has been received and recorded in our system.
+            Thank you for choosing Street Gadgets Care. Your repair booking request and preferred appointment details have been submitted successfully.
           </p>
 
           <div class="reference-box">
             <span class="reference-label">Your repair reference</span>
             <span id="bookingReference" class="reference-value"></span>
-            <p class="reference-note">Keep this reference safe. You will need it to check your repair progress.</p>
+            <p class="reference-note">Keep this reference safe. You will need it together with your phone number to track your request.</p>
+          </div>
+
+          <div class="appointment-result">
+            <strong>Your preferred appointment</strong>
+            <p>Date: <span id="confirmedPreferredDate"></span></p>
+            <p>Time: <span id="confirmedPreferredTime"></span></p>
+            <span class="awaiting-label">Awaiting Confirmation</span>
           </div>
 
           <p class="confirmation-reminder">
-            To track your repair, use the reference above together with the same phone number you provided when booking.
+            Our team will review your preferred appointment and confirm it or contact you with an alternative. Your device has not yet been physically received by our repair team. Physical receipt will only be recorded when you hand over the device to us.
           </p>
 
           <a class="track-link" href="track-repair.html">
@@ -714,13 +792,14 @@
       </section>
 
       <aside>
-
         <div class="side-card">
           <h3>What happens next?</h3>
           <ul>
-            <li>Your repair request is recorded in our system.</li>
-            <li>Our team reviews the device details and reported problem.</li>
-            <li>We contact you using the phone number you provide to discuss the next steps.</li>
+            <li>Your online repair request is recorded in our system.</li>
+            <li>Your preferred appointment is marked as Awaiting Confirmation.</li>
+            <li>Our team reviews your request and confirms or proposes another appointment time.</li>
+            <li>Your device is marked as received only after you physically hand it over to our team.</li>
+            <li>You can use your repair reference and phone number to track updates.</li>
           </ul>
         </div>
 
@@ -737,15 +816,14 @@
             Email: <a href="mailto:streetgadgetscare@gmail.com">streetgadgetscare@gmail.com</a>
           </p>
         </div>
-
       </aside>
+
     </div>
   </main>
 
   <footer>
     <div class="container footer-inner">
       <p>© <span id="year"></span> Street Gadgets Care · Nairobi, Kenya</p>
-
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
@@ -779,12 +857,49 @@
     const bookingSection = document.getElementById("bookingSection");
     const confirmation = document.getElementById("confirmation");
     const bookingReference = document.getElementById("bookingReference");
+    const preferredDateInput = document.getElementById("preferredDate");
 
     document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Prevent customers from selecting a past appointment date.
+    const today = new Date();
+    const localToday = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    preferredDateInput.min = localToday;
 
     function showStatus(message, type) {
       formStatus.textContent = message;
       formStatus.className = "status show " + type;
+    }
+
+    function formatDate(dateValue) {
+      const parts = dateValue.split("-");
+      return new Date(
+        Number(parts[0]),
+        Number(parts[1]) - 1,
+        Number(parts[2])
+      ).toLocaleDateString("en-KE", {
+        weekday:"long",
+        year:"numeric",
+        month:"long",
+        day:"numeric"
+      });
+    }
+
+    function formatTime(timeValue) {
+      const parts = timeValue.split(":");
+      const date = new Date();
+      date.setHours(Number(parts[0]), Number(parts[1]), 0, 0);
+
+      return date.toLocaleTimeString("en-KE", {
+        hour:"numeric",
+        minute:"2-digit",
+        hour12:true
+      });
     }
 
     form.addEventListener("submit", async function(event) {
@@ -807,7 +922,10 @@
         p_device_type: document.getElementById("deviceType").value.trim(),
         p_brand: document.getElementById("brand").value.trim(),
         p_model: document.getElementById("model").value.trim(),
-        p_reported_issue: document.getElementById("issue").value.trim()
+        p_reported_issue: document.getElementById("issue").value.trim(),
+        p_preferred_date: preferredDateInput.value,
+        p_preferred_time: document.getElementById("preferredTime").value,
+        p_appointment_notes: document.getElementById("appointmentNotes").value.trim() || null
       };
 
       if (
@@ -816,9 +934,16 @@
         !values.p_device_type ||
         !values.p_brand ||
         !values.p_model ||
-        !values.p_reported_issue
+        !values.p_reported_issue ||
+        !values.p_preferred_date ||
+        !values.p_preferred_time
       ) {
         showStatus("Please complete all required fields.", "error");
+        return;
+      }
+
+      if (values.p_preferred_date < localToday) {
+        showStatus("Please select today or a future appointment date.", "error");
         return;
       }
 
@@ -846,9 +971,15 @@
           throw new Error("Invalid booking reference returned.");
         }
 
-        // Display the confirmed booking reference.
+        // Display the repair reference and requested appointment.
         bookingReference.textContent = shortReference;
-        
+
+        document.getElementById("confirmedPreferredDate").textContent =
+          formatDate(values.p_preferred_date);
+
+        document.getElementById("confirmedPreferredTime").textContent =
+          formatTime(values.p_preferred_time);
+
         // Record a conversion only after Supabase confirms the booking.
         if (typeof window.gtag === "function") {
           window.gtag("event", "repair_booking_success");
@@ -858,10 +989,9 @@
         bookingSection.hidden = true;
         confirmation.hidden = false;
 
-        // Move the customer to the confirmation message.
         confirmation.scrollIntoView({
-          behavior: "smooth",
-          block: "center"
+          behavior:"smooth",
+          block:"center"
         });
 
       } catch (error) {
