@@ -15,9 +15,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>Track My Repair | Street Gadgets Care</title>
-  <meta name="description" content="Track your phone or laptop repair with Street Gadgets Care.">
+  <meta name="description" content="Track your phone or laptop repair and view your appointment details with Street Gadgets Care.">
   <meta name="theme-color" content="#0b1220">
- <meta name="robots" content="index, follow">
+  <meta name="robots" content="index, follow">
   <link rel="icon" type="image/png" href="Logo.png">
   <link rel="canonical" href="https://streetgadgetscare.co.ke/track-repair/">
 
@@ -490,6 +490,155 @@
       font-size: 11px;
     }
 
+    /* ONLINE BOOKING STATUS */
+
+    .booking-status {
+      margin-top: 18px;
+      padding: 17px;
+      border: 1px solid #e9d8a8;
+      border-radius: 10px;
+      background: #fffaf0;
+    }
+
+    .booking-status .detail-label {
+      color: #91620a;
+    }
+
+    .booking-status strong {
+      display: block;
+      color: #654608;
+      font-size: 16px;
+    }
+
+    .booking-status p {
+      margin-top: 5px;
+      color: #806b43;
+      font-size: 11px;
+    }
+
+    /* APPOINTMENT DETAILS */
+
+    .appointments-section {
+      margin-top: 25px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .appointments-section > h3 {
+      margin-bottom: 7px;
+      color: var(--navy);
+      font-size: 17px;
+    }
+
+    .appointments-intro {
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .appointment-card {
+      margin-bottom: 16px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+    }
+
+    .appointment-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .appointment-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .appointment-heading h4 {
+      color: var(--navy);
+      font-size: 14px;
+    }
+
+    .appointment-status {
+      display: inline-block;
+      padding: 5px 10px;
+      border: 1px solid #c9edf6;
+      border-radius: 20px;
+      background: #eaf9fd;
+      color: var(--cyan-dark);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .appointment-status.status-confirmed {
+      border-color: #ccebd6;
+      background: #eaf8ef;
+      color: var(--green);
+    }
+
+    .appointment-status.status-cancelled,
+    .appointment-status.status-missed {
+      border-color: #f4cbd0;
+      background: #fff0f1;
+      color: var(--red);
+    }
+
+    .appointment-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .appointment-notes {
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    .appointment-notes p {
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .appointment-history {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border);
+    }
+
+    .appointment-history h5 {
+      margin-bottom: 14px;
+      color: var(--navy);
+      font-size: 12px;
+    }
+
+    .appointment-history .history-list {
+      padding-left: 23px;
+    }
+
+    .appointment-history .history-item {
+      margin-bottom: 15px;
+    }
+
+    .appointment-history .history-item::before {
+      left: -22px;
+      width: 8px;
+      height: 8px;
+    }
+
+    .appointment-empty {
+      padding: 15px;
+      border: 1px dashed #d7dee7;
+      border-radius: 9px;
+      background: #f9fbfc;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
     footer {
       padding: 24px 0;
       background: var(--navy);
@@ -570,8 +719,6 @@
         font-size: 10px;
       }
 
-      
-
       .nav-links .nav-cta {
         padding: 8px 9px;
       }
@@ -580,12 +727,13 @@
         padding: 19px;
       }
 
-      .device-summary {
+      .device-summary,
+      .appointment-details {
         grid-template-columns: 1fr;
         gap: 13px;
       }
     }
-  
+
     /* Keep the complete site navigation accessible on narrow screens. */
     @media (max-width: 900px) {
       header .navbar { flex-wrap: wrap; }
@@ -606,7 +754,6 @@
         flex: 0 0 auto;
       }
     }
-
   </style>
 </head>
 
@@ -622,7 +769,8 @@
       </span>
     </a>
 
-    <nav class="nav-links" aria-label="Main navigation">      <a href="index.html">Home</a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="index.html">Home</a>
       <a href="about.html">About</a>
       <a href="services.html">Services</a>
       <a href="spare-parts.html">Spare Parts</a>
@@ -631,7 +779,6 @@
       <a href="contact.html">Contact</a>
       <a href="book-repair.html">Book a Repair</a>
       <a href="track-repair.html" class="active" aria-current="page">Track My Repair</a>
-
       <a href="https://wa.me/254114259961?text=Hello%20Street%20Gadgets%20Care%2C%20I%20would%20like%20to%20make%20an%20enquiry" class="nav-cta" target="_blank" rel="noopener noreferrer">WhatsApp Us</a>
     </nav>
   </div>
@@ -641,7 +788,7 @@
   <div class="container">
     <div class="eyebrow">Street Gadgets Care · Nairobi, Kenya</div>
     <h1>Track your repair</h1>
-    <p>Check the progress of your phone, laptop or other device repair. Enter the booking reference we gave you and the phone number used when booking.</p>
+    <p>Check the progress of your phone, laptop or other device repair, and view your appointment details. Enter the booking reference we gave you and the phone number used when booking.</p>
   </div>
 </section>
 
@@ -706,9 +853,15 @@
             <span class="detail-value" id="resultModel"></span>
           </div>
           <div>
-            <span class="detail-label">Date received</span>
+            <span class="detail-label" id="dateReceivedLabel">Date received</span>
             <span class="detail-value" id="resultCreated"></span>
           </div>
+        </div>
+
+        <div id="bookingStatusBox" class="booking-status" hidden>
+          <span class="detail-label">Booking status</span>
+          <strong id="bookingStatusTitle"></strong>
+          <p id="bookingStatusDescription"></p>
         </div>
 
         <div class="current-status">
@@ -727,6 +880,15 @@
           <div id="historyList" class="history-list"></div>
         </div>
 
+        <!-- APPOINTMENT INFORMATION -->
+        <section class="appointments-section" aria-labelledby="appointmentsHeading">
+          <h3 id="appointmentsHeading">Appointment details</h3>
+          <p class="appointments-intro">
+            View your requested appointment date, confirmation details and appointment history here.
+          </p>
+          <div id="appointmentsList"></div>
+        </section>
+
         <p class="result-note">
           For further assistance, contact Street Gadgets Care on 0114259961.
         </p>
@@ -739,8 +901,9 @@
         <ul>
           <li>Enter your repair reference.</li>
           <li>Verify using your registered phone number.</li>
-          <li>View your current repair status.</li>
-          <li>Follow the recorded repair progress history.</li>
+          <li>View your current repair or booking status.</li>
+          <li>Check your appointment details, if an appointment was requested.</li>
+          <li>Follow the recorded repair and appointment histories.</li>
         </ul>
       </div>
 
@@ -799,6 +962,7 @@ document.getElementById("year").textContent =
   new Date().getFullYear();
 
 const statusLabels = {
+  booking_submitted: "Online booking submitted — device not received",
   received: "Received",
   diagnosing: "Diagnosing",
   awaiting_customer_approval: "Awaiting customer approval",
@@ -809,8 +973,20 @@ const statusLabels = {
   cancelled: "Cancelled"
 };
 
+const appointmentStatusLabels = {
+  awaiting_confirmation: "Awaiting confirmation",
+  confirmed: "Confirmed",
+  rescheduled: "Rescheduled",
+  missed: "Missed",
+  cancelled: "Cancelled"
+};
+
 function statusLabel(status) {
   return statusLabels[status] || "Status updated";
+}
+
+function appointmentStatusLabel(status) {
+  return appointmentStatusLabels[status] || "Appointment updated";
 }
 
 function formatDate(value) {
@@ -829,6 +1005,69 @@ function formatDate(value) {
   }).format(date);
 }
 
+/* Format a database DATE without shifting it because of time zones. */
+function formatDateOnly(value) {
+  if (!value) return "Not available";
+
+  const parts = String(value).split("-");
+
+  if (parts.length !== 3) return "Not available";
+
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  const day = Number(parts[2]);
+
+  if (!year || !month || !day) return "Not available";
+
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  if (Number.isNaN(date.getTime())) return "Not available";
+
+  return new Intl.DateTimeFormat("en-KE", {
+    dateStyle: "long",
+    timeZone: "UTC"
+  }).format(date);
+}
+
+/* Format a database TIME without applying a timezone conversion. */
+function formatTimeOnly(value) {
+  if (!value) return "Not available";
+
+  const match = String(value).match(/^(\d{1,2}):(\d{2})/);
+
+  if (!match) return "Not available";
+
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+
+  if (hours > 23 || minutes > 59) return "Not available";
+
+  const date = new Date();
+  date.setHours(hours, minutes, 0, 0);
+
+  return new Intl.DateTimeFormat("en-KE", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Africa/Nairobi"
+  }).format(date);
+}
+
+function formatAppointmentDateTime(date, time) {
+  const formattedDate = formatDateOnly(date);
+  const formattedTime = formatTimeOnly(time);
+
+  if (formattedDate === "Not available") {
+    return "Not available";
+  }
+
+  if (formattedTime === "Not available") {
+    return formattedDate;
+  }
+
+  return formattedDate + " at " + formattedTime;
+}
+
 function showMessage(message, type) {
   formMessage.textContent = message;
   formMessage.className = "message show " + type;
@@ -839,15 +1078,30 @@ function setText(id, value) {
     value || "Not available";
 }
 
+/* Create timeline entries safely using textContent. */
+function addHistoryEntry(container, titleText, dateValue) {
+  const entry = document.createElement("div");
+  entry.className = "history-item completed";
+
+  const title = document.createElement("strong");
+  title.textContent = titleText;
+
+  const time = document.createElement("time");
+  time.textContent = formatDate(dateValue);
+
+  entry.appendChild(title);
+  entry.appendChild(time);
+  container.appendChild(entry);
+}
+
 /*
-  Build the timeline from the actual repair record.
+  Build the repair timeline from recorded information.
 
-  The booking date represents the Received stage.
-  Each history entry represents a status reached afterwards.
-  This avoids inventing stages that were never recorded.
+  An online booking is NOT treated as a physically received device.
+  Older repair records without booking_submitted continue to use
+  their existing received-date display.
 */
-
-function displayHistory(history, createdAt) {
+function displayHistory(history, createdAt, currentStatus) {
   const historyList = document.getElementById("historyList");
   historyList.replaceChildren();
 
@@ -855,7 +1109,9 @@ function displayHistory(history, createdAt) {
 
   if (createdAt) {
     events.push({
-      status: "received",
+      status: currentStatus === "booking_submitted"
+        ? "booking_submitted"
+        : "received",
       created_at: createdAt
     });
   }
@@ -864,18 +1120,17 @@ function displayHistory(history, createdAt) {
     history.forEach(function(item) {
       if (!item || !item.new_status) return;
 
-      // Avoid displaying Received twice if it is already in the history.
-      if (
-        item.new_status === "received" &&
-        events.some(event => event.status === "received")
-      ) {
-        return;
-      }
-
-      events.push({
-        status: item.new_status,
-        created_at: item.created_at
+      const alreadyAdded = events.some(function(event) {
+        return event.status === item.new_status &&
+          event.created_at === item.created_at;
       });
+
+      if (!alreadyAdded) {
+        events.push({
+          status: item.new_status,
+          created_at: item.created_at
+        });
+      }
     });
   }
 
@@ -893,19 +1148,191 @@ function displayHistory(history, createdAt) {
   }
 
   events.forEach(function(item) {
-    const entry = document.createElement("div");
-    entry.className = "history-item completed";
-
-    const title = document.createElement("strong");
-    title.textContent = statusLabel(item.status);
-
-    const time = document.createElement("time");
-    time.textContent = formatDate(item.created_at);
-
-    entry.appendChild(title);
-    entry.appendChild(time);
-    historyList.appendChild(entry);
+    addHistoryEntry(
+      historyList,
+      statusLabel(item.status),
+      item.created_at
+    );
   });
+}
+
+/* Render one appointment's status history. */
+function displayAppointmentHistory(history, container) {
+  container.replaceChildren();
+
+  if (!Array.isArray(history) || history.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "No appointment history is available yet.";
+    container.appendChild(empty);
+    return;
+  }
+
+  history.forEach(function(item) {
+    if (!item || !item.new_status) return;
+
+    addHistoryEntry(
+      container,
+      appointmentStatusLabel(item.new_status),
+      item.created_at
+    );
+  });
+
+  if (container.children.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "hint";
+    empty.textContent = "No appointment history is available yet.";
+    container.appendChild(empty);
+  }
+}
+
+/* Create a labelled appointment detail field. */
+function createAppointmentDetail(labelText, valueText) {
+  const wrapper = document.createElement("div");
+
+  const label = document.createElement("span");
+  label.className = "detail-label";
+  label.textContent = labelText;
+
+  const value = document.createElement("span");
+  value.className = "detail-value";
+  value.textContent = valueText || "Not available";
+
+  wrapper.appendChild(label);
+  wrapper.appendChild(value);
+
+  return wrapper;
+}
+
+/* Display all appointments belonging to the repair. */
+function displayAppointments(appointments) {
+  const appointmentsList = document.getElementById("appointmentsList");
+  appointmentsList.replaceChildren();
+
+  if (!Array.isArray(appointments) || appointments.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "appointment-empty";
+    empty.textContent =
+      "No appointment has been recorded for this repair.";
+    appointmentsList.appendChild(empty);
+    return;
+  }
+
+  appointments.forEach(function(appointment, index) {
+    if (!appointment) return;
+
+    const card = document.createElement("article");
+    card.className = "appointment-card";
+
+    const heading = document.createElement("div");
+    heading.className = "appointment-heading";
+
+    const title = document.createElement("h4");
+    title.textContent = "Appointment " + (index + 1);
+
+    const status = document.createElement("span");
+    status.className = "appointment-status";
+
+    if (appointment.status === "confirmed") {
+      status.classList.add("status-confirmed");
+    } else if (
+      appointment.status === "cancelled" ||
+      appointment.status === "missed"
+    ) {
+      status.classList.add(
+        appointment.status === "cancelled"
+          ? "status-cancelled"
+          : "status-missed"
+      );
+    }
+
+    status.textContent = appointmentStatusLabel(appointment.status);
+
+    heading.appendChild(title);
+    heading.appendChild(status);
+
+    const details = document.createElement("div");
+    details.className = "appointment-details";
+
+    details.appendChild(
+      createAppointmentDetail(
+        "Requested date",
+        formatDateOnly(appointment.preferred_date)
+      )
+    );
+
+    details.appendChild(
+      createAppointmentDetail(
+        "Requested time",
+        formatTimeOnly(appointment.preferred_time)
+      )
+    );
+
+    details.appendChild(
+      createAppointmentDetail(
+        "Confirmed / rescheduled date",
+        appointment.confirmed_date
+          ? formatDateOnly(appointment.confirmed_date)
+          : "Not yet confirmed"
+      )
+    );
+
+    details.appendChild(
+      createAppointmentDetail(
+        "Confirmed / rescheduled time",
+        appointment.confirmed_time
+          ? formatTimeOnly(appointment.confirmed_time)
+          : "Not yet confirmed"
+      )
+    );
+
+    card.appendChild(heading);
+    card.appendChild(details);
+
+    if (appointment.appointment_notes) {
+      const notes = document.createElement("div");
+      notes.className = "appointment-notes";
+
+      const notesLabel = document.createElement("span");
+      notesLabel.className = "detail-label";
+      notesLabel.textContent = "Your appointment notes";
+
+      const notesText = document.createElement("p");
+      notesText.textContent = appointment.appointment_notes;
+
+      notes.appendChild(notesLabel);
+      notes.appendChild(notesText);
+      card.appendChild(notes);
+    }
+
+    const historySection = document.createElement("div");
+    historySection.className = "appointment-history";
+
+    const historyTitle = document.createElement("h5");
+    historyTitle.textContent = "Appointment history";
+
+    const historyList = document.createElement("div");
+    historyList.className = "history-list";
+
+    historySection.appendChild(historyTitle);
+    historySection.appendChild(historyList);
+
+    displayAppointmentHistory(
+      appointment.history,
+      historyList
+    );
+
+    card.appendChild(historySection);
+    appointmentsList.appendChild(card);
+  });
+
+  if (appointmentsList.children.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "appointment-empty";
+    empty.textContent =
+      "No appointment has been recorded for this repair.";
+    appointmentsList.appendChild(empty);
+  }
 }
 
 function displayRepair(data) {
@@ -913,12 +1340,50 @@ function displayRepair(data) {
   setText("resultDevice", data.device_type);
   setText("resultBrand", data.brand);
   setText("resultModel", data.model);
+
+  const isOnlineBooking = data.status === "booking_submitted";
+
+  const dateReceivedLabel =
+    document.getElementById("dateReceivedLabel");
+
+  dateReceivedLabel.textContent = isOnlineBooking
+    ? "Booking submitted"
+    : "Date received";
+
   setText("resultCreated", formatDate(data.created_at));
   setText("resultStatus", statusLabel(data.status));
-  setText("resultUpdated", "Last updated: " + formatDate(data.updated_at));
+  setText(
+    "resultUpdated",
+    "Last updated: " + formatDate(data.updated_at)
+  );
   setText("resultIssue", data.reported_issue);
 
-  displayHistory(data.history, data.created_at);
+  const bookingStatusBox =
+    document.getElementById("bookingStatusBox");
+
+  if (isOnlineBooking) {
+    bookingStatusBox.hidden = false;
+
+    setText(
+      "bookingStatusTitle",
+      "Online booking submitted — device not received"
+    );
+
+    setText(
+      "bookingStatusDescription",
+      "Your online repair request has been recorded. This does not mean your device has been physically received by Street Gadgets Care. We will update the repair status when the device is received."
+    );
+  } else {
+    bookingStatusBox.hidden = true;
+  }
+
+  displayHistory(
+    data.history,
+    data.created_at,
+    data.status
+  );
+
+  displayAppointments(data.appointments);
 
   trackingResult.classList.add("show");
 }
