@@ -103,6 +103,13 @@
     .repair-status.cancelled{background:#fff0f1;color:#a32d3a}
     .repair-status.received,.repair-status.diagnosing{background:#eaf3ff;color:#24558a}
     .repair-status.ready_for_collection{background:#eaf8ef;color:#17683a}
+    .repair-status.awaiting_confirmation{background:#fff5dc;color:#76520a}
+    .appointment-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+    .appointment-datetime{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin-top:10px}
+    .appointment-note-input{max-width:420px;margin-top:8px}
+    .appointment-history{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+    .appointment-history-item{font-size:11px;color:var(--muted);padding:5px 0;border-bottom:1px solid #edf0f4}
+    @media(max-width:520px){.appointment-datetime{grid-template-columns:1fr}}
     .repair-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
     .repair-history-panel{margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
     .repair-history-list{display:grid;gap:10px}
@@ -151,6 +158,7 @@
       <button type="button" data-module="overview" aria-current="page">Overview</button>
       <button type="button" data-module="products">Products</button>
       <button type="button" data-module="repairs">Repairs</button>
+      <button type="button" data-module="appointments">Appointments</button>
       <button type="button" data-module="customers">Customers</button>
       <button type="button" data-module="orders">Orders</button>
       <button type="button" data-module="inventory">Inventory</button>
@@ -170,6 +178,7 @@
       <div class="overview-grid">
         <article class="module-card"><span class="module-state">Available</span><h3>Products</h3><p>Manage spare parts, shop products, descriptions, images and catalogue visibility.</p><button class="btn secondary" type="button" data-module="products">Open products</button></article>
         <article class="module-card"><span class="module-state">Available</span><h3>Repairs</h3><p>View repair requests, register devices, update repair stages and manage collections.</p><button class="btn secondary" type="button" data-module="repairs">Open repairs</button></article>
+        <article class="module-card"><span class="module-state">Available</span><h3>Appointments</h3><p>Review online booking requests, confirm or reschedule visits, and record missed or cancelled appointments.</p><button class="btn secondary" type="button" data-module="appointments">Open appointments</button></article>
         <article class="module-card"><span class="module-state">Available</span><h3>Customers</h3><p>View customer contact records and see how many repair jobs are linked to each customer.</p><button class="btn secondary" type="button" data-module="customers">Open customers</button></article>
         <article class="module-card"><span class="module-state planned">Planned</span><h3>Orders</h3><p>Manage customer orders, order items and fulfilment progress.</p></article>
         <article class="module-card"><span class="module-state">Available</span><h3>Inventory</h3><p>Track stock quantities and availability for shop products and spare parts.</p><button class="btn secondary" type="button" data-module="inventory">Open inventory</button></article>
@@ -264,7 +273,7 @@
           <input id="repairSearch" type="search" placeholder="Search repairs…">
           <select id="repairFilter" style="max-width:220px">
             <option value="all">All repair statuses</option>
-            <option value="received">Received</option><option value="diagnosing">Diagnosing</option>
+            <option value="booking_submitted">Online booking submitted — device not received</option><option value="received">Received</option><option value="diagnosing">Diagnosing</option>
             <option value="awaiting_customer_approval">Awaiting customer approval</option><option value="awaiting_parts">Awaiting parts</option>
             <option value="in_progress">In progress</option><option value="ready_for_collection">Ready for collection</option>
             <option value="collected">Collected</option><option value="cancelled">Cancelled</option>
@@ -299,6 +308,34 @@
         </div>
       </section>
     </section>
+    <section id="moduleAppointments" class="module-view hidden">
+      <div class="intro">
+        <div><h1>Appointment management</h1><p class="sub">Review online repair booking requests and manage appointment decisions separately from repair intake.</p></div>
+        <div id="appointmentStatus" class="status" role="status">Appointments are ready to load.</div>
+      </div>
+      <section class="stats">
+        <div class="stat"><strong id="appointmentAwaitingTotal">—</strong><span>AWAITING CONFIRMATION</span></div>
+        <div class="stat"><strong id="appointmentConfirmedTotal">—</strong><span>CONFIRMED</span></div>
+        <div class="stat"><strong id="appointmentOtherTotal">—</strong><span>RESCHEDULED / MISSED / CANCELLED</span></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Online appointment requests</h2><p class="muted">Confirming an appointment does not mean the device has been physically received.</p></div><button id="refreshAppointmentsBtn" class="btn secondary" type="button">Refresh appointments</button></div>
+        <div class="toolbar">
+          <input id="appointmentSearch" type="search" placeholder="Search customer, phone, device or booking reference…">
+          <select id="appointmentFilter" style="max-width:220px">
+            <option value="all">All appointment statuses</option>
+            <option value="awaiting_confirmation">Awaiting confirmation</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="rescheduled">Rescheduled</option>
+            <option value="missed">Missed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div id="appointmentList" class="repair-list"><div class="empty">Appointment requests will appear here.</div></div>
+      </section>
+      <p class="notice">Appointment status is separate from repair status. A booking remains an online request until the customer brings or sends the device and staff register it as received in Repairs.</p>
+    </section>
+
     <section id="moduleCustomers" class="module-view hidden">
       <div class="intro"><div><h1>Customer records</h1><p class="sub">View customer contact details and their linked repair activity.</p></div><div id="customerStatus" class="status" role="status">Customer records are ready to load.</div></div>
       <section class="stats"><div class="stat"><strong id="customerTotal">—</strong><span>CUSTOMERS</span></div><div class="stat"><strong id="customerWithRepairs">—</strong><span>WITH REPAIR RECORDS</span></div><div class="stat"><strong id="customerRepairTotal">—</strong><span>LINKED REPAIR JOBS</span></div></section>
@@ -397,18 +434,22 @@
     let selectedModelIds = new Set();
     let imagePreviewObjectUrl = null;
     let repairs = [];
+    let appointments = [];
     let customers = [];
     let customerRepairCounts = new Map();
     let customersLoaded = false;
     let inventoryRows = [];
     let inventoryLoaded = false;
-    const REPAIR_STATUSES = ["received","diagnosing","awaiting_customer_approval","awaiting_parts","in_progress","ready_for_collection","collected","cancelled"];
-    const REPAIR_STATUS_LABELS = {received:"Received",diagnosing:"Diagnosing",awaiting_customer_approval:"Awaiting customer approval",awaiting_parts:"Awaiting parts",in_progress:"In progress",ready_for_collection:"Ready for collection",collected:"Collected",cancelled:"Cancelled"};
+    const REPAIR_STATUSES = ["booking_submitted","received","diagnosing","awaiting_customer_approval","awaiting_parts","in_progress","ready_for_collection","collected","cancelled"];
+    const REPAIR_STATUS_LABELS = {booking_submitted:"Online booking submitted — device not received",received:"Received",diagnosing:"Diagnosing",awaiting_customer_approval:"Awaiting customer approval",awaiting_parts:"Awaiting parts",in_progress:"In progress",ready_for_collection:"Ready for collection",collected:"Collected",cancelled:"Cancelled"};
+    const APPOINTMENT_STATUSES = ["awaiting_confirmation","confirmed","rescheduled","missed","cancelled"];
+    const APPOINTMENT_STATUS_LABELS = {awaiting_confirmation:"Awaiting confirmation",confirmed:"Confirmed",rescheduled:"Rescheduled",missed:"Missed",cancelled:"Cancelled"};
 
     function switchModule(moduleName) {
-      const validModules = ["overview","products","repairs","customers","orders","inventory","reports","website","staff"];
+      const validModules = ["overview","products","repairs","appointments","customers","orders","inventory","reports","website","staff"];
       if (!validModules.includes(moduleName)) return;
       if(moduleName==="repairs"&&repairs.length===0) loadRepairs().catch(error=>setRepairStatus("Could not load repairs: "+errorText(error),"error"));
+      if(moduleName==="appointments") loadAppointments();
       if(moduleName==="customers"&&!customersLoaded) loadCustomers();
       if(moduleName==="inventory"&&!inventoryLoaded) loadInventory();
       if(moduleName==="reports") loadReports();
@@ -464,6 +505,108 @@
       renderRepairs();
       setRepairStatus("Repairs connected. "+repairs.length+" record(s) loaded.","good");
     }
+    function setAppointmentStatus(message,kind="") {
+      const el=$("appointmentStatus");el.textContent=message;el.className="status"+(kind?" "+kind:"");
+    }
+    function appointmentReference(id) { return repairReference(id); }
+    async function loadAppointments() {
+      setAppointmentStatus("Loading appointment requests…");
+      $("appointmentList").innerHTML='<div class="empty">Loading appointments…</div>';
+      try {
+        const {data,error}=await db.from("repair_appointments")
+          .select("id,repair_id,preferred_date,preferred_time,appointment_notes,status,confirmed_date,confirmed_time,admin_notes,created_at,updated_at,repair_jobs(id,device_type,brand,model,created_at,customers(full_name,phone,email))")
+          .order("created_at",{ascending:false});
+        if(error)throw error;
+        appointments=(data||[]).map(a=>({...a,repair:a.repair_jobs||null,customer:a.repair_jobs?.customers||null}));
+        renderAppointments();
+        setAppointmentStatus("Appointments connected. "+appointments.length+" request(s) loaded.","good");
+      } catch(error) {
+        setAppointmentStatus("Could not load appointments: "+errorText(error),"error");
+        $("appointmentList").innerHTML='<div class="empty">Appointments could not be loaded. Check the appointment table relationships and administrator permissions, then refresh.</div>';
+      }
+    }
+    function renderAppointments() {
+      const query=$("appointmentSearch").value.trim().toLowerCase();
+      const filter=$("appointmentFilter").value;
+      const filtered=appointments.filter(a=>{
+        const r=a.repair||{},c=a.customer||{};
+        const hay=[appointmentReference(a.repair_id),c.full_name,c.phone,c.email,r.device_type,r.brand,r.model].join(" ").toLowerCase();
+        return (!query||hay.includes(query))&&(filter==="all"||a.status===filter);
+      });
+      $("appointmentAwaitingTotal").textContent=appointments.filter(a=>a.status==="awaiting_confirmation").length;
+      $("appointmentConfirmedTotal").textContent=appointments.filter(a=>a.status==="confirmed").length;
+      $("appointmentOtherTotal").textContent=appointments.filter(a=>["rescheduled","missed","cancelled"].includes(a.status)).length;
+      const root=$("appointmentList");root.innerHTML="";
+      if(!filtered.length){root.innerHTML='<div class="empty">No matching appointment requests found.</div>';return;}
+      filtered.forEach(a=>{
+        const r=a.repair||{},c=a.customer||{};
+        const row=document.createElement("article");row.className="repair-row";
+        const info=document.createElement("div");
+        const title=document.createElement("div");title.className="repair-title";title.textContent=appointmentReference(a.repair_id)+" · "+(c.full_name||"Customer")+" — "+[r.device_type,r.brand,r.model].filter(Boolean).join(" ");
+        const meta=document.createElement("div");meta.className="repair-meta";meta.textContent=(c.phone||"No phone")+(c.email?" · "+c.email:"")+" · Requested "+(a.preferred_date||"date not set")+" at "+String(a.preferred_time||"time not set").slice(0,5);
+        const status=document.createElement("span");status.className="repair-status "+a.status;status.textContent=APPOINTMENT_STATUS_LABELS[a.status]||a.status;
+        const issue=document.createElement("div");issue.className="repair-meta";issue.textContent="Repair issue: "+(r.reported_issue||"See repair record");
+        info.append(title,meta,status,issue);
+        if(a.appointment_notes){const note=document.createElement("div");note.className="repair-meta";note.textContent="Customer note: "+a.appointment_notes;info.append(note);}
+        if(a.confirmed_date||a.confirmed_time){const confirmed=document.createElement("div");confirmed.className="repair-meta";confirmed.textContent="Admin appointment time: "+(a.confirmed_date||"—")+" at "+String(a.confirmed_time||"—").slice(0,5);info.append(confirmed);}
+        const controls=document.createElement("div");
+        const dateTime=document.createElement("div");dateTime.className="appointment-datetime";
+        const date=document.createElement("input");date.type="date";date.setAttribute("aria-label","Appointment date");date.value=a.confirmed_date||a.preferred_date||"";
+        const time=document.createElement("input");time.type="time";time.setAttribute("aria-label","Appointment time");time.value=String(a.confirmed_time||a.preferred_time||"").slice(0,5);
+        dateTime.append(date,time);
+        const adminNote=document.createElement("input");adminNote.className="appointment-note-input";adminNote.type="text";adminNote.maxLength=500;adminNote.placeholder="Optional note for appointment history";adminNote.value=a.admin_notes||"";
+        const actions=document.createElement("div");actions.className="appointment-actions";
+        const addAction=(label,kind,nextStatus)=>{const b=document.createElement("button");b.type="button";b.className="btn"+(kind?" "+kind:"");b.textContent=label;b.addEventListener("click",()=>updateAppointment(a,{status:nextStatus,date:date.value,time:time.value,note:adminNote.value,button:b}));actions.append(b);};
+        if(a.status==="awaiting_confirmation"||a.status==="rescheduled")addAction("Confirm appointment","","confirmed");
+        if(a.status!=="missed"&&a.status!=="cancelled")addAction("Reschedule","secondary","rescheduled");
+        if(a.status!=="missed"&&a.status!=="cancelled"&&a.status!=="confirmed")addAction("Mark missed","secondary","missed");
+        if(a.status!=="cancelled"&&a.status!=="missed")addAction("Cancel appointment","danger","cancelled");
+        controls.append(dateTime,adminNote,actions);
+        row.append(info,controls);
+        const history=document.createElement("div");history.className="appointment-history";history.textContent="Loading appointment history…";row.append(history);
+        root.append(row);
+        loadAppointmentHistory(a.id,history);
+      });
+    }
+    async function loadAppointmentHistory(appointmentId,root) {
+      try{
+        const {data,error}=await db.from("repair_appointment_history").select("old_status,new_status,notes,changed_by,created_at").eq("appointment_id",appointmentId).order("created_at",{ascending:false});
+        if(error)throw error;
+        root.textContent="";
+        if(!data||!data.length){root.textContent="No appointment history recorded yet.";return;}
+        data.forEach(item=>{
+          const line=document.createElement("div");line.className="appointment-history-item";
+          const oldLabel=APPOINTMENT_STATUS_LABELS[item.old_status]||item.old_status||"Created";
+          const newLabel=APPOINTMENT_STATUS_LABELS[item.new_status]||item.new_status||"Status";
+          line.textContent=(item.created_at?new Date(item.created_at).toLocaleString():"Date not recorded")+" · "+oldLabel+" → "+newLabel+(item.notes?" · "+item.notes:"");
+          root.append(line);
+        });
+      }catch(error){root.textContent="Could not load appointment history: "+errorText(error);}
+    }
+    async function updateAppointment(appointment,change) {
+      if(change.status==="rescheduled"&&(!change.date||!change.time)){setAppointmentStatus("Choose both a new appointment date and time before rescheduling.","error");return;}
+      if(change.status==="confirmed"&&(!change.date||!change.time)){setAppointmentStatus("Choose the date and time to confirm.","error");return;}
+      if(change.date&&change.date<new Date().toISOString().slice(0,10)&&["confirmed","rescheduled"].includes(change.status)){setAppointmentStatus("Choose a date that is not in the past.","error");return;}
+      const button=change.button;button.disabled=true;const original=button.textContent;button.textContent="Saving…";
+      try{
+        const actorResult=await db.auth.getUser();
+        if(actorResult.error)throw actorResult.error;
+        if(!actorResult.data.user)throw new Error("Your administrator session has expired. Sign in again.");
+        const oldStatus=appointment.status;
+        const payload={status:change.status,admin_notes:change.note.trim()||appointment.admin_notes||null,updated_at:new Date().toISOString(),updated_by:actorResult.data.user.id};
+        if(["confirmed","rescheduled"].includes(change.status)){
+          payload.confirmed_date=change.date;payload.confirmed_time=change.time;
+        }
+        const {error:updateError}=await db.from("repair_appointments").update(payload).eq("id",appointment.id);
+        if(updateError)throw updateError;
+        const historyNotes=change.note.trim()||("Appointment "+(APPOINTMENT_STATUS_LABELS[change.status]||change.status.toLowerCase())+" by administrator.");
+        const {error:historyError}=await db.from("repair_appointment_history").insert({appointment_id:appointment.id,old_status:oldStatus,new_status:change.status,notes:historyNotes,changed_by:actorResult.data.user.id});
+        if(historyError)throw new Error("Appointment was updated, but its history entry could not be saved: "+errorText(historyError)+". Please refresh and contact support before making another change.");
+        await loadAppointments();
+        setAppointmentStatus("Appointment "+appointmentReference(appointment.repair_id)+" updated: "+(APPOINTMENT_STATUS_LABELS[change.status]||change.status)+". Repair status was not changed.","good");
+      }catch(error){setAppointmentStatus("Could not update appointment: "+errorText(error),"error");button.disabled=false;button.textContent=original;}
+    }
+
     function setCustomerStatus(message,kind="") {
       const el=$("customerStatus");el.textContent=message;el.className="status"+(kind?" "+kind:"");
     }
@@ -511,7 +654,7 @@
       }
     }
     function renderReports() {
-      const openStatuses=["received","diagnosing","awaiting_customer_approval","awaiting_parts","in_progress"];
+      const openStatuses=["booking_submitted","received","diagnosing","awaiting_customer_approval","awaiting_parts","in_progress"];
       const openCount=repairs.filter(r=>openStatuses.includes(r.status)).length;
       const readyCount=repairs.filter(r=>r.status==="ready_for_collection").length;
       const collectedCount=repairs.filter(r=>r.status==="collected").length;
@@ -1037,6 +1180,9 @@
     $("repairSearch").addEventListener("input",renderRepairs);
     $("repairFilter").addEventListener("change",renderRepairs);
     $("customerSearch").addEventListener("input",renderCustomers);
+    $("refreshAppointmentsBtn").addEventListener("click",loadAppointments);
+    $("appointmentSearch").addEventListener("input",renderAppointments);
+    $("appointmentFilter").addEventListener("change",renderAppointments);
     $("refreshInventoryBtn").addEventListener("click",loadInventory);
     $("refreshReportsBtn").addEventListener("click",loadReports);
     $("inventorySearch").addEventListener("input",renderInventory);
