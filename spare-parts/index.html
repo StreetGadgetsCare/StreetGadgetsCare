@@ -274,6 +274,41 @@
       font-size:11px;
     }
 
+    .parts-enquiry {
+      margin-top:15px;
+      padding-top:14px;
+      border-top:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    .parts-enquiry p {
+      margin:0;
+      color:var(--navy);
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .parts-enquiry a {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:10px 15px;
+      border-radius:8px;
+      background:#128c50;
+      color:#fff;
+      font-size:12px;
+      font-weight:800;
+      text-decoration:none;
+    }
+
+    .parts-enquiry a:hover {
+      background:#0d7541;
+    }
+
     .no-results {
       display:none;
       margin:18px 0 35px;
@@ -918,6 +953,11 @@
         <button id="clearSearch" type="button" aria-label="Clear search" hidden>Clear</button>
       </div>
       <p id="searchStatus" class="search-status" aria-live="polite">Browse all available listings below.</p>
+      <div class="parts-enquiry">
+        <p>Can't find your part? Ask us about availability and compatibility.</p>
+        <a href="https://wa.me/254114259961?text=Hello%20Street%20Gadgets%20Care%2C%20I%20need%20help%20finding%20a%20phone%20spare%20part.%20My%20phone%20model%20and%20required%20part%20are%3A"
+           target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+      </div>
     </div>
 
     <nav class="brand-nav" id="brandNav" aria-label="Jump to phone brand"></nav>
