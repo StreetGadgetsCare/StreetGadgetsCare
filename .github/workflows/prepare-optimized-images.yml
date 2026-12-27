@@ -29,7 +29,7 @@ jobs:
           const files = ['laptop-antivirus.jpg', 'windows-installation.jpg'];
           (async () => {
             for (const file of files) {
-              const output = 'optimized-images/' + file.replace(/\\.jpg$/i, '.webp');
+              const output = 'optimized-images/' + file.replace(/\.jpg$/i, '.webp');
               await sharp(file)
                 .rotate()
                 .webp({ quality: 80, effort: 5 })
