@@ -36,7 +36,7 @@ jobs:
           ];
           (async () => {
             for (const file of files) {
-              const output = file.replace(/\\.jpg$/i, '.webp');
+              const output = file.replace(/\.jpg$/i, '.webp');
               await sharp(file)
                 .rotate()
                 .webp({ quality: 80, effort: 5 })
@@ -59,7 +59,7 @@ jobs:
           ];
           let html = fs.readFileSync('index.html', 'utf8');
           for (const file of files) {
-            const webp = file.replace(/\\.jpg$/i, '.webp');
+            const webp = file.replace(/\.jpg$/i, '.webp');
             if (!fs.existsSync(webp)) throw new Error(`Missing optimized image: ${webp}`);
             html = html.split(file).join(webp);
             if (!html.includes(webp)) throw new Error(`Homepage does not reference ${webp}`);
