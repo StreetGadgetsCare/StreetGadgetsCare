@@ -1,0 +1,49 @@
+name: Prepare optimized website images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  optimize-selected-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install image processor
+        run: npm install --no-save sharp
+
+      - name: Create WebP copies (keep originals unchanged)
+        run: |
+          mkdir -p optimized-images
+          node <<'NODE'
+          const sharp = require('sharp');
+          const files = ['laptop-antivirus.jpg', 'windows-installation.jpg'];
+          (async () => {
+            for (const file of files) {
+              const output = 'optimized-images/' + file.replace(/\\.jpg$/i, '.webp');
+              await sharp(file)
+                .rotate()
+                .webp({ quality: 80, effort: 5 })
+                .toFile(output);
+              const metadata = await sharp(output).metadata();
+              console.log(`${file} -> ${output} (${metadata.width}x${metadata.height})`);
+            }
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+      - name: Upload optimized copies for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: street-gadgets-care-webp-review
+          path: optimized-images/*.webp
+          if-no-files-found: error
+          retention-days: 7
