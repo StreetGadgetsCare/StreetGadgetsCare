@@ -2,6 +2,9 @@ name: Optimize selected website images
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/prepare-optimized-images.yml'
 
 permissions:
   contents: write
