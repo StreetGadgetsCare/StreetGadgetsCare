@@ -31,7 +31,8 @@ jobs:
           const files = [
             'laptop-antivirus.jpg',
             'windows-installation.jpg',
-            'repair-workshop.jpg'
+            'repair-workshop.jpg',
+            'laptop-servicing.jpg'
           ];
           (async () => {
             for (const file of files) {
@@ -48,18 +49,29 @@ jobs:
 
       - name: Update homepage image references
         run: |
-          sed -i 's|/laptop-antivirus\\.jpg|/laptop-antivirus.webp|g' index.html
-          sed -i 's|/windows-installation\\.jpg|/windows-installation.webp|g' index.html
-          sed -i 's|/repair-workshop\\.jpg|/repair-workshop.webp|g' index.html
-          grep -q '/laptop-antivirus.webp' index.html
-          grep -q '/windows-installation.webp' index.html
-          grep -q '/repair-workshop.webp' index.html
+          node <<'NODE'
+          const fs = require('fs');
+          const files = [
+            'laptop-antivirus.jpg',
+            'windows-installation.jpg',
+            'repair-workshop.jpg',
+            'laptop-servicing.jpg'
+          ];
+          let html = fs.readFileSync('index.html', 'utf8');
+          for (const file of files) {
+            const webp = file.replace(/\\.jpg$/i, '.webp');
+            if (!fs.existsSync(webp)) throw new Error(`Missing optimized image: ${webp}`);
+            html = html.split(file).join(webp);
+            if (!html.includes(webp)) throw new Error(`Homepage does not reference ${webp}`);
+          }
+          fs.writeFileSync('index.html', html);
+          NODE
           git diff --check
 
       - name: Commit optimized images and homepage references
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add laptop-antivirus.webp windows-installation.webp repair-workshop.webp index.html
-          git commit -m "Optimize homepage repair workshop image"
+          git add laptop-antivirus.webp windows-installation.webp repair-workshop.webp laptop-servicing.webp index.html
+          git commit -m "Optimize approved homepage images"
           git push
