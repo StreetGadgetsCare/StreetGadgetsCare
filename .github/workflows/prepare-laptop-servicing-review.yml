@@ -1,0 +1,58 @@
+name: Prepare laptop servicing image review
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/prepare-laptop-servicing-review.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-laptop-servicing-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install image processor
+        run: npm install --no-save sharp
+
+      - name: Create WebP review copy
+        run: |
+          node <<'NODE'
+          const sharp = require('sharp');
+          const fs = require('fs');
+          (async () => {
+            const input = 'laptop-servicing.jpg';
+            const output = 'laptop-servicing-review.webp';
+            const before = await sharp(input).metadata();
+            await sharp(input)
+              .rotate()
+              .webp({ quality: 85, effort: 6 })
+              .toFile(output);
+            const after = await sharp(output).metadata();
+            const originalBytes = fs.statSync(input).size;
+            const optimizedBytes = fs.statSync(output).size;
+            console.log(JSON.stringify({
+              original: { width: before.width, height: before.height, bytes: originalBytes },
+              webp: { width: after.width, height: after.height, bytes: optimizedBytes },
+              savedBytes: originalBytes - optimizedBytes,
+              savedPercent: Number(((1 - optimizedBytes / originalBytes) * 100).toFixed(1))
+            }, null, 2));
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+      - name: Upload review image only
+        uses: actions/upload-artifact@v4
+        with:
+          name: street-gadgets-care-laptop-servicing-webp-review
+          path: laptop-servicing-review.webp
+          if-no-files-found: error
+          retention-days: 7
