@@ -35,7 +35,7 @@ jobs:
           ];
           (async () => {
             for (const file of files) {
-              const output = file.replace(/\.jpg$/i, '.webp');
+              const output = file.replace(/\\.jpg$/i, '.webp');
               await sharp(file)
                 .rotate()
                 .webp({ quality: 80, effort: 5 })
@@ -48,12 +48,12 @@ jobs:
 
       - name: Update homepage image references
         run: |
-          grep -q '/laptop-antivirus.jpg' index.html
-          grep -q '/windows-installation.jpg' index.html
-          grep -q '/repair-workshop.jpg' index.html
-          sed -i 's|/laptop-antivirus\.jpg|/laptop-antivirus.webp|g' index.html
-          sed -i 's|/windows-installation\.jpg|/windows-installation.webp|g' index.html
-          sed -i 's|/repair-workshop\.jpg|/repair-workshop.webp|g' index.html
+          sed -i 's|/laptop-antivirus\\.jpg|/laptop-antivirus.webp|g' index.html
+          sed -i 's|/windows-installation\\.jpg|/windows-installation.webp|g' index.html
+          sed -i 's|/repair-workshop\\.jpg|/repair-workshop.webp|g' index.html
+          grep -q '/laptop-antivirus.webp' index.html
+          grep -q '/windows-installation.webp' index.html
+          grep -q '/repair-workshop.webp' index.html
           git diff --check
 
       - name: Commit optimized images and homepage references
