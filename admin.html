@@ -166,6 +166,7 @@
       <button type="button" data-module="reports">Reports</button>
       <button type="button" data-module="website">Website</button>
       <button type="button" data-module="staff">Staff</button>
+      <button type="button" data-module="rewards">SGC Rewards</button>
     </nav>
 
     <section id="moduleOverview" class="module-view">
@@ -417,6 +418,71 @@
       </section>
       <div class="notice">Important: the current dashboard checks the existing is_admin() permission. It does not yet support separate staff roles or restricted access by module. Do not share the main administrator login. Before giving staff access, a role-based permission system should be designed and tested so staff only see the functions they are authorised to use.</div>
     </section>
+        <section id="moduleRewards" class="module-view hidden">
+      <div class="intro">
+        <div>
+          <h1>SGC Rewards Management</h1>
+          <p class="sub">Manage members, referrals, commissions and payout requests.</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Rewards administrator login</h2>
+            <p class="muted">Sign in using your SGC Rewards administrator account.</p>
+          </div>
+        </div>
+
+        <form id="rewardsLoginForm">
+          <label for="rewardsEmail">Email address</label>
+          <input id="rewardsEmail" type="email" required autocomplete="username"
+            placeholder="Rewards administrator email">
+
+          <label for="rewardsPassword">Password</label>
+          <input id="rewardsPassword" type="password" required
+            autocomplete="current-password" placeholder="Rewards password">
+
+          <button type="submit" id="rewardsLoginButton">Sign in to SGC Rewards</button>
+        </form>
+
+        <div id="rewardsLoginMessage" class="notice" aria-live="polite">
+          Sign in to access Rewards management.
+        </div>
+      </section>
+
+      <div id="rewardsManagement" class="hidden">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Rewards administration</h2>
+              <p class="muted" id="rewardsAdminAccount">Administrator signed in.</p>
+            </div>
+            <button type="button" id="rewardsLogoutButton">Sign out of Rewards</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Members</h2>
+          <div id="rewardsMembersList">Members will appear here.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Referrals</h2>
+          <div id="rewardsReferralsList">Referrals will appear here.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Commissions</h2>
+          <div id="rewardsCommissionsList">Commissions will appear here.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Payout requests</h2>
+          <div id="rewardsPayoutsList">Payout requests will appear here.</div>
+        </section>
+      </div>
+    </section>
     <p class="muted" style="text-align:center">Street Gadgets Care · Admin dashboard</p>
   </main>
 
@@ -426,6 +492,18 @@
     const SUPABASE_URL = "https://adipqznxhpwnilsmjhiq.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_K0STbvDLc39F_KA9Ja6q3w_JU0dpJGS";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        const REWARDS_SUPABASE_URL = "https://xxfuypuesvfpfkyxeqwu.supabase.co";
+    const REWARDS_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_bm4AGSO5gUJDFyht6bvWRA_6jwu7l_h";
+
+    const rewardsDb = window.supabase.createClient(
+      REWARDS_SUPABASE_URL,
+      REWARDS_SUPABASE_PUBLISHABLE_KEY,
+      {
+        auth: {
+          storageKey: "sgc-rewards-admin-auth"
+        }
+      }
+    );
     const $ = id => document.getElementById(id);
     let products = [];
     let brands = [];
@@ -447,7 +525,7 @@
     const APPOINTMENT_STATUS_LABELS = {awaiting_confirmation:"Awaiting confirmation",confirmed:"Confirmed",rescheduled:"Rescheduled",missed:"Missed",cancelled:"Cancelled"};
 
     function switchModule(moduleName) {
-      const validModules = ["overview","products","repairs","appointments","customers","orders","inventory","reports","website","staff"];
+      const validModules = ["overview","products","repairs","appointments","customers","orders","inventory","reports","website","staff","rewards"];
       if (!validModules.includes(moduleName)) return;
       if(moduleName==="repairs"&&repairs.length===0) loadRepairs().catch(error=>setRepairStatus("Could not load repairs: "+errorText(error),"error"));
       if(moduleName==="appointments") loadAppointments();
@@ -466,7 +544,8 @@
     document.querySelectorAll(".module-nav [data-module]").forEach(button => {
       button.addEventListener("click", () => switchModule(button.dataset.module));
     });
-
+    $("rewardsLoginForm").addEventListener("submit", rewardsLogin);
+    $("rewardsLogoutButton").addEventListener("click", rewardsLogout);
     function setRepairStatus(message,kind="") {
       const el=$("repairStatus");el.textContent=message;el.className="status"+(kind?" "+kind:"");
     }
@@ -1201,6 +1280,222 @@
       }catch(error){
         email.textContent="Could not load account details";
         id.textContent=errorText(error);
+      }
+    }
+        function showRewardsMessage(message, type = "info") {
+      const box = $("rewardsLoginMessage");
+      box.textContent = message;
+      box.className = "notice";
+      if (type === "error") box.classList.add("error");
+      if (type === "success") box.classList.add("success");
+    }
+
+    async function verifyRewardsAdmin() {
+      const { data, error } = await rewardsDb.rpc("is_rewards_admin");
+      if (error) throw error;
+      if (data !== true) {
+        throw new Error("This account is not authorised to manage SGC Rewards.");
+      }
+      return true;
+    }
+
+    async function rewardsLogin(event) {
+      event.preventDefault();
+
+      const button = $("rewardsLoginButton");
+      button.disabled = true;
+      button.textContent = "Signing in...";
+
+      try {
+        const email = $("rewardsEmail").value.trim();
+        const password = $("rewardsPassword").value;
+
+        const { error } = await rewardsDb.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        await verifyRewardsAdmin();
+
+        const { data } = await rewardsDb.auth.getUser();
+
+        $("rewardsAdminAccount").textContent =
+          "Signed in as " + (data.user.email || "Rewards administrator");
+
+        $("rewardsLoginForm").classList.add("hidden");
+        $("rewardsManagement").classList.remove("hidden");
+             await loadRewardsData();
+        $("rewardsPassword").value = "";
+        showRewardsMessage("Rewards administrator signed in. Check the records below.", "success");
+
+      } catch (error) {
+        $("rewardsManagement").classList.add("hidden");
+        $("rewardsLoginForm").classList.remove("hidden");
+        showRewardsMessage("Rewards sign-in failed: " + errorText(error), "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Sign in to SGC Rewards";
+      }
+    }
+
+    async function rewardsLogout() {
+      await rewardsDb.auth.signOut();
+      $("rewardsManagement").classList.add("hidden");
+      $("rewardsLoginForm").classList.remove("hidden");
+      $("rewardsLoginForm").reset();
+      showRewardsMessage("You have signed out of SGC Rewards.");
+    }
+           function renderRewardsTable(containerId, columns, rows, actionConfig = null) {
+      const container = $(containerId);
+      container.replaceChildren();
+
+      if (!rows || rows.length === 0) {
+        container.textContent = "No records found.";
+        return;
+      }
+
+      const table = document.createElement("table");
+      table.style.width = "100%";
+      table.style.borderCollapse = "collapse";
+
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+
+      [...columns, ...(actionConfig ? [{label: "Actions"}] : [])].forEach(column => {
+        const th = document.createElement("th");
+        th.textContent = column.label;
+        th.style.textAlign = "left";
+        th.style.padding = "10px";
+        headerRow.appendChild(th);
+      });
+
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+
+      rows.forEach(record => {
+        const tr = document.createElement("tr");
+
+        columns.forEach(column => {
+          const td = document.createElement("td");
+          td.textContent = record[column.key] ?? "—";
+          td.style.padding = "10px";
+          td.style.borderTop = "1px solid #ddd";
+          tr.appendChild(td);
+        });
+
+        if (actionConfig) {
+          const td = document.createElement("td");
+          td.style.padding = "10px";
+          td.style.borderTop = "1px solid #ddd";
+
+          actionConfig.statuses.forEach(status => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = status.label;
+            button.style.margin = "3px";
+
+            button.addEventListener("click", async () => {
+              if (!confirm("Change status to " + status.value + "?")) return;
+
+              button.disabled = true;
+
+              try {
+                const { error } = await rewardsDb
+                  .from(actionConfig.table)
+                  .update({ status: status.value })
+                  .eq("id", record.id);
+
+                if (error) throw error;
+
+                await loadRewardsData();
+              } catch (error) {
+                showRewardsMessage("Could not update status: " + errorText(error), "error");
+                button.disabled = false;
+              }
+            });
+
+            td.appendChild(button);
+          });
+
+          tr.appendChild(td);
+        }
+
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      container.appendChild(table);
+    }
+    async function loadRewardsData() {
+      showRewardsMessage("Loading SGC Rewards records...");
+
+      try {
+        const [members, referrals, commissions, payouts] = await Promise.all([
+          rewardsDb.from("members").select("*").order("created_at", { ascending: false }),
+          rewardsDb.from("referrals").select("*").order("created_at", { ascending: false }),
+          rewardsDb.from("commissions").select("*").order("created_at", { ascending: false }),
+          rewardsDb.from("payout_requests").select("*").order("created_at", { ascending: false })
+        ]);
+
+        for (const result of [members, referrals, commissions, payouts]) {
+          if (result.error) throw result.error;
+        }
+
+        renderRewardsTable("rewardsMembersList", [
+          { key: "full_name", label: "Member" },
+          { key: "phone", label: "Phone" },
+          { key: "referral_code", label: "Referral code" },
+          { key: "role", label: "Role" }
+        ], members.data);
+
+               renderRewardsTable("rewardsReferralsList", [
+          { key: "customer_name", label: "Customer" },
+          { key: "customer_phone", label: "Phone" },
+          { key: "service_interest", label: "Service" },
+          { key: "status", label: "Status" },
+          { key: "created_at", label: "Date" }
+        ], referrals.data, {
+          table: "referrals",
+          statuses: [
+            { label: "Qualify", value: "qualified" },
+            { label: "Reject", value: "rejected" }
+          ]
+        });
+               renderRewardsTable("rewardsCommissionsList", [
+          { key: "member_id", label: "Member ID" },
+          { key: "referral_id", label: "Referral ID" },
+          { key: "amount", label: "Amount (KSh)" },
+          { key: "status", label: "Status" }
+        ], commissions.data, {
+          table: "commissions",
+          statuses: [
+            { label: "Approve", value: "approved" },
+            { label: "Mark Paid", value: "paid" }
+          ]
+        });
+
+               renderRewardsTable("rewardsPayoutsList", [
+          { key: "member_id", label: "Member ID" },
+          { key: "amount", label: "Amount (KSh)" },
+          { key: "mpesa_phone", label: "M-Pesa phone" },
+          { key: "status", label: "Status" },
+          { key: "created_at", label: "Date" }
+        ], payouts.data, {
+          table: "payout_requests",
+          statuses: [
+            { label: "Processing", value: "processing" },
+            { label: "Mark Paid", value: "paid" },
+            { label: "Reject", value: "rejected" }
+          ]
+        });
+        showRewardsMessage("SGC Rewards records loaded successfully.", "success");
+
+      } catch (error) {
+        showRewardsMessage("Could not load Rewards records: " + errorText(error), "error");
       }
     }
     async function startSession(session){
