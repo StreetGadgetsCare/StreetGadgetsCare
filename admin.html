@@ -495,7 +495,10 @@
       <strong>Paid Commissions</strong>
       <p id="rewardsPaidCommissions">KSh 0</p>
     </div>
-
+<div>
+  <strong>Rejected Referrals</strong>
+  <p id="rewardsRejectedReferrals">0</p>
+</div>
     <div>
       <strong>Pending Payout Requests</strong>
       <p id="rewardsPendingPayouts">0</p>
@@ -505,7 +508,10 @@
       <strong>Processing Payout Requests</strong>
       <p id="rewardsProcessingPayouts">0</p>
     </div>
-
+<div>
+  <strong>Rejected Payout Requests</strong>
+  <p id="rewardsRejectedPayouts">0</p>
+</div>
   </div>
 </section>
         <section class="panel">
@@ -1746,7 +1752,8 @@ document.getElementById("rewardsTotalReferrals").textContent =
 
 document.getElementById("rewardsQualifiedReferrals").textContent =
   referrals.data.filter(item => item.status === "qualified").length;
-
+document.getElementById("rewardsRejectedReferrals").textContent =
+  referrals.data.filter(item => item.status === "rejected").length;
 document.getElementById("rewardsPendingCommissions").textContent =
   "KSh " + totalCommission("pending").toFixed(2);
 
@@ -1761,6 +1768,8 @@ document.getElementById("rewardsPendingPayouts").textContent =
 
 document.getElementById("rewardsProcessingPayouts").textContent =
   payouts.data.filter(item => item.status === "processing").length;
+document.getElementById("rewardsRejectedPayouts").textContent =
+  payouts.data.filter(item => item.status === "rejected").length;        
         renderRewardsTable("rewardsMembersList", [
           { key: "full_name", label: "Member" },
           { key: "phone", label: "Phone" },
