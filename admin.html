@@ -461,7 +461,53 @@
             <button type="button" id="rewardsLogoutButton">Sign out of Rewards</button>
           </div>
         </section>
+<section class="panel">
+  <h2>Rewards Reports & Analytics</h2>
 
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:15px;">
+
+    <div>
+      <strong>Total Members</strong>
+      <p id="rewardsTotalMembers">0</p>
+    </div>
+
+    <div>
+      <strong>Total Referrals</strong>
+      <p id="rewardsTotalReferrals">0</p>
+    </div>
+
+    <div>
+      <strong>Qualified Referrals</strong>
+      <p id="rewardsQualifiedReferrals">0</p>
+    </div>
+
+    <div>
+      <strong>Pending Commissions</strong>
+      <p id="rewardsPendingCommissions">KSh 0</p>
+    </div>
+
+    <div>
+      <strong>Approved Commissions</strong>
+      <p id="rewardsApprovedCommissions">KSh 0</p>
+    </div>
+
+    <div>
+      <strong>Paid Commissions</strong>
+      <p id="rewardsPaidCommissions">KSh 0</p>
+    </div>
+
+    <div>
+      <strong>Pending Payout Requests</strong>
+      <p id="rewardsPendingPayouts">0</p>
+    </div>
+
+    <div>
+      <strong>Processing Payout Requests</strong>
+      <p id="rewardsProcessingPayouts">0</p>
+    </div>
+
+  </div>
+</section>
         <section class="panel">
           <h2>Members</h2>
           <div id="rewardsMembersList">Members will appear here.</div>
@@ -1686,7 +1732,35 @@ if (record.status !== "qualified" && record.status !== "rejected") {
         for (const result of [members, referrals, commissions, payouts]) {
           if (result.error) throw result.error;
         }
+// SGC Rewards Reports & Analytics
+const totalCommission = status =>
+  commissions.data
+    .filter(item => item.status === status)
+    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
+document.getElementById("rewardsTotalMembers").textContent =
+  members.data.length;
+
+document.getElementById("rewardsTotalReferrals").textContent =
+  referrals.data.length;
+
+document.getElementById("rewardsQualifiedReferrals").textContent =
+  referrals.data.filter(item => item.status === "qualified").length;
+
+document.getElementById("rewardsPendingCommissions").textContent =
+  "KSh " + totalCommission("pending").toFixed(2);
+
+document.getElementById("rewardsApprovedCommissions").textContent =
+  "KSh " + totalCommission("approved").toFixed(2);
+
+document.getElementById("rewardsPaidCommissions").textContent =
+  "KSh " + totalCommission("paid").toFixed(2);
+
+document.getElementById("rewardsPendingPayouts").textContent =
+  payouts.data.filter(item => item.status === "pending").length;
+
+document.getElementById("rewardsProcessingPayouts").textContent =
+  payouts.data.filter(item => item.status === "processing").length;
         renderRewardsTable("rewardsMembersList", [
           { key: "full_name", label: "Member" },
           { key: "phone", label: "Phone" },
