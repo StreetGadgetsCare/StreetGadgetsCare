@@ -1798,8 +1798,8 @@ members.data
   .filter(member => member.role === "member")
   .forEach(member => {
   const memberReferrals = referrals.data.filter(
-    item.referrer_id === member.id
-  );
+  item => item.referrer_id === member.id
+);
 
   const memberCommissions = commissions.data.filter(
     item => item.member_id === member.id
