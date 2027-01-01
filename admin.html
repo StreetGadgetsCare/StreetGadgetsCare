@@ -1430,6 +1430,248 @@
       table.appendChild(tbody);
       container.appendChild(table);
     }
+    
+async function renderReferralManagement(rows) {
+  const container = $("rewardsReferralsList");
+  container.replaceChildren();
+
+  if (!rows || rows.length === 0) {
+    container.textContent = "No referrals found.";
+    return;
+  }
+
+  const table = document.createElement("table");
+  table.style.width = "100%";
+  table.style.borderCollapse = "collapse";
+
+  const headers = [
+    "Customer",
+    "Phone",
+    "Service",
+    "Status",
+    "Payment received (KSh)",
+    "Parts cost (KSh)",
+    "Repair completed",
+    "Payment received",
+    "Commission (KSh)",
+    "Action"
+  ];
+
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+
+  headers.forEach(label => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    th.style.padding = "10px";
+    th.style.textAlign = "left";
+    headerRow.appendChild(th);
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  rows.forEach(record => {
+    const tr = document.createElement("tr");
+
+    function addCell(value) {
+      const td = document.createElement("td");
+      td.textContent = value ?? "—";
+      td.style.padding = "10px";
+      td.style.borderTop = "1px solid #ddd";
+      tr.appendChild(td);
+      return td;
+    }
+
+    addCell(record.customer_name);
+    addCell(record.customer_phone);
+    addCell(record.service_interest);
+    const statusCell = addCell(record.status);
+
+if (record.status !== "qualified" && record.status !== "rejected") {
+  ["qualified", "rejected"].forEach(status => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = status === "qualified" ? "Qualify" : "Reject";
+    button.style.margin = "3px";
+
+    button.addEventListener("click", async () => {
+      if (!confirm("Change referral status to " + status + "?")) return;
+
+      button.disabled = true;
+
+      try {
+        const { error } = await rewardsDb
+          .from("referrals")
+          .update({ status })
+          .eq("id", record.id);
+
+        if (error) throw error;
+
+        await loadRewardsData();
+      } catch (error) {
+        showRewardsMessage(
+          "Could not update referral: " + errorText(error),
+          "error"
+        );
+        button.disabled = false;
+      }
+    });
+
+    statusCell.appendChild(button);
+  });
+}
+
+    const amountInput = document.createElement("input");
+    amountInput.type = "number";
+    amountInput.min = "0";
+    amountInput.step = "0.01";
+    amountInput.placeholder = "Customer payment";
+    amountInput.value = record.amount_received ?? "";
+    amountInput.style.width = "120px";
+
+    addCell("").appendChild(amountInput);
+
+    const partsInput = document.createElement("input");
+    partsInput.type = "number";
+    partsInput.min = "0";
+    partsInput.step = "0.01";
+    partsInput.placeholder = "Parts cost";
+    partsInput.value = record.parts_cost ?? "";
+    partsInput.style.width = "120px";
+
+    addCell("").appendChild(partsInput);
+
+    const completedInput = document.createElement("input");
+    completedInput.type = "checkbox";
+    completedInput.checked = record.repair_completed === true;
+
+    addCell("").appendChild(completedInput);
+
+    const paidInput = document.createElement("input");
+    paidInput.type = "checkbox";
+    paidInput.checked = record.payment_received === true;
+
+    addCell("").appendChild(paidInput);
+
+    addCell(
+      record.commission_amount == null
+        ? "—"
+        : Number(record.commission_amount).toFixed(2)
+    );
+
+    const actionCell = addCell("");
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.textContent = "Save & Calculate";
+    actionCell.appendChild(saveButton);
+
+    saveButton.addEventListener("click", async () => {
+      const amount = Number(amountInput.value);
+      const parts = Number(partsInput.value);
+
+      if (
+        amountInput.value.trim() === "" ||
+        partsInput.value.trim() === "" ||
+        !Number.isFinite(amount) ||
+        !Number.isFinite(parts) ||
+        amount < 0 ||
+        parts < 0
+      ) {
+        showRewardsMessage(
+          "Enter valid payment and parts cost amounts.",
+          "error"
+        );
+        return;
+      }
+
+      if (parts > amount) {
+        showRewardsMessage(
+          "Parts cost cannot exceed customer payment.",
+          "error"
+        );
+        return;
+      }
+
+      if (
+        (completedInput.checked || paidInput.checked) &&
+        (!completedInput.checked || !paidInput.checked)
+      ) {
+        showRewardsMessage(
+          "Confirm both repair completion and payment receipt, or leave both unchecked.",
+          "error"
+        );
+        return;
+      }
+
+      saveButton.disabled = true;
+
+      try {
+        const { error: updateError } = await rewardsDb
+          .from("referrals")
+          .update({
+            amount_received: amount,
+            parts_cost: parts,
+            repair_completed: completedInput.checked,
+            payment_received: paidInput.checked,
+            completed_at: completedInput.checked
+              ? new Date().toISOString()
+              : null
+          })
+          .eq("id", record.id);
+
+        if (updateError) throw updateError;
+
+        if (completedInput.checked && paidInput.checked) {
+          if (record.status !== "qualified") {
+            showRewardsMessage(
+              "Details saved. Qualify this referral before calculating commission.",
+              "success"
+            );
+          } else {
+            const { data, error } = await rewardsDb.rpc(
+              "create_referral_commission",
+              { p_referral_id: record.id }
+            );
+
+            if (error) throw error;
+
+            showRewardsMessage(
+              "Commission created: KSh " + Number(data).toFixed(2),
+              "success"
+            );
+          }
+        } else {
+          showRewardsMessage(
+            "Referral payment and parts details saved.",
+            "success"
+          );
+        }
+
+        await loadRewardsData();
+
+      } catch (error) {
+        showRewardsMessage(
+          "Could not save or calculate commission: " + errorText(error),
+          "error"
+        );
+        saveButton.disabled = false;
+      }
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+
+  const wrapper = document.createElement("div");
+  wrapper.style.overflowX = "auto";
+  wrapper.appendChild(table);
+  container.appendChild(wrapper);
+}
+
     async function loadRewardsData() {
       showRewardsMessage("Loading SGC Rewards records...");
 
@@ -1452,19 +1694,7 @@
           { key: "role", label: "Role" }
         ], members.data);
 
-               renderRewardsTable("rewardsReferralsList", [
-          { key: "customer_name", label: "Customer" },
-          { key: "customer_phone", label: "Phone" },
-          { key: "service_interest", label: "Service" },
-          { key: "status", label: "Status" },
-          { key: "created_at", label: "Date" }
-        ], referrals.data, {
-          table: "referrals",
-          statuses: [
-            { label: "Qualify", value: "qualified" },
-            { label: "Reject", value: "rejected" }
-          ]
-        });
+     await renderReferralManagement(referrals.data);
                renderRewardsTable("rewardsCommissionsList", [
           { key: "member_id", label: "Member ID" },
           { key: "referral_id", label: "Referral ID" },
