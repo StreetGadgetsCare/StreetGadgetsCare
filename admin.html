@@ -514,6 +514,12 @@
 </div>
   </div>
 </section>
+   <section class="panel">
+  <h2>Member Performance Report</h2>
+  <div id="rewardsMemberPerformance">
+    Member performance will appear here.
+  </div>
+</section>     
         <section class="panel">
           <h2>Members</h2>
           <div id="rewardsMembersList">Members will appear here.</div>
@@ -1769,7 +1775,60 @@ document.getElementById("rewardsPendingPayouts").textContent =
 document.getElementById("rewardsProcessingPayouts").textContent =
   payouts.data.filter(item => item.status === "processing").length;
 document.getElementById("rewardsRejectedPayouts").textContent =
-  payouts.data.filter(item => item.status === "rejected").length;        
+  payouts.data.filter(item => item.status === "rejected").length;
+// Member Performance Report
+const performanceContainer =
+  document.getElementById("rewardsMemberPerformance");
+
+performanceContainer.replaceChildren();
+
+const performanceTable = document.createElement("table");
+const performanceHeader = document.createElement("tr");
+
+["Member", "Referral Code", "Referrals", "Approved Commission (KSh)", "Paid Commission (KSh)"]
+  .forEach(label => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    performanceHeader.appendChild(th);
+  });
+
+performanceTable.appendChild(performanceHeader);
+
+members.data.forEach(member => {
+  const memberReferrals = referrals.data.filter(
+    item => item.member_id === member.id
+  );
+
+  const memberCommissions = commissions.data.filter(
+    item => item.member_id === member.id
+  );
+
+  const approved = memberCommissions
+    .filter(item => item.status === "approved")
+    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+  const paid = memberCommissions
+    .filter(item => item.status === "paid")
+    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+  const row = document.createElement("tr");
+
+  [
+    member.full_name || "",
+    member.referral_code || "",
+    memberReferrals.length,
+    approved.toFixed(2),
+    paid.toFixed(2)
+  ].forEach(value => {
+    const cell = document.createElement("td");
+    cell.textContent = value;
+    row.appendChild(cell);
+  });
+
+  performanceTable.appendChild(row);
+});
+
+performanceContainer.appendChild(performanceTable);        
         renderRewardsTable("rewardsMembersList", [
           { key: "full_name", label: "Member" },
           { key: "phone", label: "Phone" },
